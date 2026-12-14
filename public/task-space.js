@@ -1,3 +1,4 @@
+import {agentText} from './agents.js';
 import {icon,portrait} from './icons.js';
 import {roleOf,statusText,taskNumber} from './workflow.js';
 
@@ -397,6 +398,7 @@ async function mount(){
     const title=el('h2','',task.title.split(' · ')[0]);
     const byline=el('div','byline');
     if(task.agent)byline.append(portrait(task.agent==='独立 QA'?'qa':roleOf(task)),task.agent,' · ');
+    if(task.provider)byline.append(agentText(meta.agents.find(c=>c.id===task.provider))+' · ');
     byline.append(task.kind==='html'?'可试玩原型':'文本交付',' · V'+task.revision);
     const subtitle=task.title.split(' · ').slice(1).join(' · ');
     target.replaceChildren(head,title,byline);

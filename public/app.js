@@ -1,6 +1,7 @@
 import {renderBoard,statusText} from './workflow.js';
 import {artboard} from './artboard.js';
 import {icon} from './icons.js';
+import {agentPanel,agentText,connected} from './agents.js';
 export const attention = new Set(['failed','returned','review','blocked']);
 export const running = new Set(['queued','building','qa_queued','checking']);
 
@@ -91,7 +92,9 @@ function notice(message,error=false) {
 async function refresh(force=false) {
   const token=++ticket;
   try {
-    meta=await request('/api/meta');
+    const nextMeta=await request('/api/meta');
+    if(token!==ticket)return;
+    meta=nextMeta;
     const [project,tab]=selection();
     const [view,selected]=await Promise.all([
       project ? request(path(project)) : null,
@@ -119,8 +122,10 @@ function navLink(text, href, active, cls='') {
 function draw() {
   const [projectId,tab]=selection();
   main.querySelector('.diagram')?.cleanup?.();
-  $('connection').textContent=meta.codex?'Codex CLI 已检测':'执行端离线';
-  $('connection').classList.toggle('connected',meta.codex);
+  const clients=meta.agents.filter(connected);
+  $('connection').textContent=clients.length?'已启用 '+clients.length+' 个执行端':'尚未接入 Agent';
+  $('connection').classList.toggle('connected',clients.length>0);
+  const agentsPage=()=>agentPanel(meta,projectView,{node,button,request,refresh,notice,show,input,select,createProject});
   $('projects').replaceChildren(...meta.projects.map(p=>{
     const item=navLink('',route(p.id),p.id===projectId,'project-link');
     const symbol=node('span','project-icon',Array.from(p.name)[0]);
@@ -128,7 +133,9 @@ function draw() {
     return item;
   }));
   if(!projectView){
-    main.replaceChildren(node('section','welcome',node('h1','', '建立你的第一个游戏项目'),node('p','muted','从一个想法开始，给它一条可以验收的开发路线。'),button('新建项目','primary',createProject)));
+    $('menu').replaceChildren(navLink('Agent 接入','#/agents',true,'menu-link'));
+    main.replaceChildren(node('div','breadcrumb',icon('command',16),'本机工作台'),
+      node('header','page-head',node('h1','','Agent 接入')),agentsPage());
     return;
   }
   localStorage.setItem('studio.project',projectId);
@@ -144,7 +151,8 @@ function draw() {
     nav('flow','任务编排','',!tab||tab.startsWith('stage-')||tab==='milestones'),
     nav('list','任务清单','tasks',tab==='tasks'||!!detail),
     nav('review','验收台','reviews',tab==='reviews',pending),
-    nav('library','技能参考','refs',tab==='refs'));
+    nav('library','技能参考','refs',tab==='refs'),
+    nav('command','Agent 接入','agents',tab==='agents'));
   const settings=button('','settings-btn',()=>projectSettings(project));
   settings.append(icon('settings',17),'派单设置');
   $('settings').replaceChildren(settings);
@@ -155,21 +163,28 @@ function draw() {
   add.append(icon('plus',16),'新建任务');
   const overview=!tab||tab==='milestones'||tab?.startsWith('stage-');
   const switcher=node('div','segmented',navLink('任务流',route(projectId),!tab),navLink('里程碑',route(projectId,'milestones'),Boolean(tab)));
-  const pageName=detail?'任务详情':tab==='tasks'?'任务清单':tab==='refs'?'技能参考':tab==='reviews'?'验收台':'任务编排';
+  const pageName=tab==='agents'?'Agent 接入':detail?'任务详情':tab==='tasks'?'任务清单':tab==='refs'?'技能参考':tab==='reviews'?'验收台':'任务编排';
   const trail=node('div','breadcrumb',icon('folder',16),link(project.name,route(projectId)),node('span','','/'),pageName);
   if(meta.preview)trail.append(node('span','preview-label','独立副本'));
   const back=link('',route(projectId),'back-link');
   back.append(icon('back',16),'返回编排');
   const banner=node('header','page-head',
     node('div','page-title',node('h1','',overview?project.name:pageName),overview&&switcher),
-    detail?back:node('div','actions',add,create));
+    detail||tab==='agents'?back:node('div','actions',add,create));
   let content;
   if(detail)content=renderDetail(project,detail,tasks);
+  else if(tab==='agents')content=agentsPage();
   else if(tab==='tasks')content=renderTasks(project,tasks);
   else if(tab==='reviews')content=renderInbox(project,tasks);
   else if(tab==='refs')content=renderRefs(project,projectView.refs);
   else if(tab)content=renderOverview(project,tasks,tab.startsWith('stage-')?tab.slice(6):null);
-  else content=renderBoard(projectView,labels,{create:newRoute,edit:r=>editSteps(project,r),redraw:draw,space:meta.taskSpace,codex:meta.codex});
+  else content=renderBoard(projectView,labels,{create:newRoute,edit:r=>editSteps(project,r),redraw:draw,space:meta.taskSpace,clients:meta.agents,agentText});
+  const missing=Object.values(projectView.routing).some(id=>!meta.active.includes(id));
+  if(missing&&tab!=='agents'){
+    const warn=node('div','agents-warning',icon('warn',17),'项目有未接入的岗位，对应任务会等待执行。',
+      link('配置 Agent',route(projectId,'agents')));
+    content=node('div','',warn,content);
+  }
   const focusSearch=document.activeElement?.id==='search';
   const position=focusSearch ? document.activeElement.selectionStart : null;
   main.replaceChildren(trail,banner,content);
@@ -290,15 +305,23 @@ function evidenceFold(key,title,content) {
 
 function renderDetail(project,{task,runs,activity,godotScripts=[],annotations=[]},tasks) {
   const actions=node('div','actions');
-  if (['ready','failed','returned'].includes(task.status) && meta.codex) actions.append(button(godotScripts.length?'运行 Godot 并派单':task.status==='ready'?'派给 Codex CLI':'重新派单','primary',()=>applyAction(project,task,'dispatch')));
+  const role=['merge','plan'].includes(task.operation)?task.operation:'work';
+  const provider=id=>meta.agents.find(a=>a.id===id);
+  const next=provider(projectView.routing[role]);
+  if(['ready','failed','returned'].includes(task.status)){
+    if(connected(next)&&(!task.qa||meta.active.includes(projectView.routing.qa))){
+      const caption=godotScripts.length?'运行 Godot 并派单':task.status==='ready'?'派给 '+agentText(next):'重新派单';
+      actions.append(button(caption,'primary',()=>applyAction(project,task,'dispatch')));
+    }else actions.append(link('接入执行端',route(project.id,'agents'),'button primary'));
+  }
   const preview=artboard({task,runs,annotations},{node,button,request,show,input,notice,refresh,
     accept:n=>reviewTask(project,task,true,n),sendBack:()=>reviewTask(project,task,false)});
   const card=node('section','panel group task-detail',node('div','detail-heading',
     node('div','',node('div','serial',id(task)+'  ·  '+stageName(task.stage)+'  ·  版本 '+task.revision),node('h2','',task.title)),taskLabel(task)));
-  if(task.agent)card.append(node('p','assignee',icon('command',15),task.agent));
+  if(task.agent)card.append(node('p','assignee',icon('command',15),task.agent+' · '+agentText(provider(task.provider))+(task.model?' · '+task.model:'')));
   if(task.status==='review')card.append(node('p','acceptance-check',task.checkText));
   if(task.issue)card.append(node('p','issue preline',task.issue));
-  if (!meta.codex && ['queued','ready'].includes(task.status)) card.append(node('p','error','找不到 Codex CLI。请检查本机 PATH 并重启工作台。'));
+
   const flow=node('ol','task-flow');
   flow.setAttribute('aria-label','任务推进步骤');
   for(const step of taskFlow(task,runs)) {
@@ -346,7 +369,7 @@ function renderDetail(project,{task,runs,activity,godotScripts=[],annotations=[]
       else openRuns.delete(run.id);
     });
     if (fold.open) update();
-    fold.append(node('summary','',node('strong','',run.agent??(run.phase==='qa'?'独立 QA':'Codex CLI 执行')),node('span','serial','V'+run.revision+' · '+date(run.started)),label(run.status)));
+    fold.append(node('summary','',node('strong','',(run.agent??(run.phase==='qa'?'独立 QA':'执行'))+' · '+agentText(provider(run.provider??'codex'))+(run.model?' · '+run.model:'')),node('span','serial','V'+run.revision+' · '+date(run.started)),label(run.status)));
     if(run.summary) fold.append(node('p','preline',run.summary));
     if(run.sha) fold.append(node('p','serial break','SHA-256 '+run.sha));
     if(run.godot) fold.append(reportLink(run));
@@ -397,13 +420,15 @@ function show(title,fields,submit,action) {
   $('dialog').scrollTop=0;
 }
 function createProject() {
-  show('新建项目',[input('name','项目名称',{max:70}),input('description','项目说明',{max:400,area:true,required:false}),checkbox('auto','按依赖自动派单',false)],'创建项目',async fields=>{
-    const p=await request('/api/projects',{name:fields.get('name'),description:fields.get('description'),auto:fields.has('auto')});
+  const options=meta.agents.filter(connected).map(a=>[a.id,agentText(a)]);
+  const field=options.length?select('provider','默认执行端',options):node('p','muted','可先创建项目，接入 Agent 后再自动执行。');
+  show('新建项目',[input('name','项目名称',{max:70}),input('description','项目说明',{max:400,area:true,required:false}),field,checkbox('auto','按依赖自动派单',false)],'创建项目',async fields=>{
+    const p=await request('/api/projects',{name:fields.get('name'),description:fields.get('description'),provider:fields.get('provider'),auto:fields.has('auto')});
     location.hash=route(p.id);
   });
 }
 function projectSettings(project) {
-  show('项目派单方式',[node('p','muted','路线任务始终按依赖自动领取。此设置用于单独创建的任务。'),checkbox('auto','独立任务满足前置条件后自动派给 Codex CLI',Boolean(project.auto))],'保存',fields=>request(path(project.id)+'/settings',{auto:fields.has('auto')}));
+  show('项目派单方式',[node('p','muted','路线任务始终按依赖自动领取。此设置用于单独创建的任务。'),checkbox('auto','独立任务满足前置条件后自动派给执行 1',Boolean(project.auto))],'保存',fields=>request(path(project.id)+'/settings',{auto:fields.has('auto')}));
 }
 function createRoute(project,tasks){
   const mode=select('mode','拆解方式',[['auto','AI 拆解后自动开工'],['preview','先看 AI 草案，再决定开工'],['manual','我来编排子任务']]);
@@ -508,10 +533,14 @@ if (main) {
       $('cancel').disabled=false;
     }
   });
+  $('dialog').addEventListener('close',()=>{
+    const key=$('form-fields').querySelector('input[type=password]');
+    if(key)key.value='';
+  });
   $('dialog').addEventListener('cancel',event=>{if(sending) event.preventDefault()});
   $('cancel').addEventListener('click',()=>$('dialog').close());
   $('new-project').addEventListener('click',createProject);
   window.addEventListener('hashchange',()=>refresh(true));
   await refresh();
-  setInterval(()=>{if(!$('dialog').open)refresh()},3500);
+  setInterval(()=>{if(!$('dialog').open&&!main.querySelector('.agent-page'))refresh()},3500);
 }

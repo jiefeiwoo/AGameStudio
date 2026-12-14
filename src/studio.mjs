@@ -1,3 +1,4 @@
+import {roles,roleFor,routingFor,providerIds} from './agents.mjs';
 import { agentName, normalizeSteps } from './route.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
@@ -77,6 +78,20 @@ export function openStudio(file) {
       passed INTEGER NOT NULL, checks INTEGER NOT NULL, scripts INTEGER NOT NULL
     );
   `);
+  const firstSetup=!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='clients'").get();
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS clients(id TEXT PRIMARY KEY, config TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS project_agents(project TEXT PRIMARY KEY REFERENCES projects(id), routing TEXT NOT NULL);
+  `);
+  if(!db.prepare("PRAGMA table_info(assignments)").all().some(c=>c.name==='provider')){
+    db.exec("ALTER TABLE assignments ADD COLUMN provider TEXT DEFAULT 'codex'");
+  }
+  if(!db.prepare("PRAGMA table_info(assignments)").all().some(c=>c.name==='model')){
+    db.exec("ALTER TABLE assignments ADD COLUMN model TEXT");
+  }
+  if(firstSetup&&db.prepare('SELECT 1 FROM projects LIMIT 1').get()){
+    db.prepare('INSERT INTO clients VALUES(?,?)').run('codex',JSON.stringify({enabled:true}));
+  }
   const query = (sql,...args) => db.prepare(sql).get(...args);
   const all = (sql,...args) => db.prepare(sql).all(...args);
   const runSql = (sql,...args) => db.prepare(sql).run(...args);
@@ -97,6 +112,17 @@ export function openStudio(file) {
     const row = query('SELECT * FROM projects WHERE id=?',id);
     if (!row) throw new Error('找不到项目');
     return row;
+  }
+  function routing(project){
+    const saved=query('SELECT routing FROM project_agents WHERE project=?',project);
+    return saved?JSON.parse(saved.routing):routingFor('codex');
+  }
+  function saveRouting(project,choices){
+    getProject(project);
+    if(!choices||roles.some(role=>!providerIds.includes(choices[role])))throw new Error('请为每个岗位选择执行端');
+    const saved=Object.fromEntries(roles.map(role=>[role,choices[role]]));
+    runSql('INSERT OR REPLACE INTO project_agents VALUES(?,?)',project,JSON.stringify(saved));
+    return saved;
   }
   function getTask(project,id) {
     const row = query('SELECT * FROM tasks WHERE project=? AND id=?',project,id);
@@ -168,9 +194,9 @@ export function openStudio(file) {
   }
   function enrich(task) {
     const route=query('SELECT route,operation FROM route_tasks WHERE task=?',task.id);
-    const latest=query(`SELECT a.agent,r.status AS runStatus,r.phase,r.summary FROM runs r
+    const latest=query(`SELECT a.agent,a.provider,a.model,r.status AS runStatus,r.phase,r.summary FROM runs r
       LEFT JOIN assignments a ON a.run=r.id WHERE r.task=? AND r.revision=? ORDER BY r.rowid DESC LIMIT 1`,task.id,task.revision);
-    return {...withNeeds(task),...route,agent:latest?.agent??null,
+    return {...withNeeds(task),...route,agent:latest?.agent??null,provider:latest?.provider,model:latest?.model,
       qaFailed:latest?.phase==='qa' && latest.runStatus==='failed',
       issue:task.status==='failed'?latest?.summary.slice(0,350):undefined};
   }
@@ -180,10 +206,21 @@ export function openStudio(file) {
       runSql('INSERT INTO godot_checks VALUES(?,?,?,?,?)',run,sha,Number(report.passed),report.checks,report.scripts.length);
     },
     projects: () => all('SELECT * FROM projects ORDER BY created,id'),
-    addProject(input) {
+    clientConfig(id){
+      const row=query('SELECT config FROM clients WHERE id=?',id);
+      return row?JSON.parse(row.config):{};
+    },
+    saveClient(id,{enabled,model,region}){
+      runSql('INSERT OR REPLACE INTO clients VALUES(?,?)',id,JSON.stringify({enabled,model,region}));
+    },
+    routing,saveRouting,
+    addProject(input,provider='codex') {
       const row = {id:randomUUID(),name:value(input.name,70),description:value(input.description,400,true),auto:input.auto === true ? 1 : 0,created:time()};
-      runSql('INSERT INTO projects VALUES(?,?,?,?,?)',...Object.values(row));
-      return row;
+      return transact(()=>{
+        runSql('INSERT INTO projects VALUES(?,?,?,?,?)',...Object.values(row));
+        saveRouting(row.id,routingFor(provider));
+        return row;
+      });
     },
     settings(id,input) {
       getProject(id);
@@ -202,7 +239,7 @@ export function openStudio(file) {
       const refs = all('SELECT * FROM refs WHERE project=? ORDER BY created DESC',id);
       const routes=all('SELECT * FROM routes WHERE project=? ORDER BY rowid DESC',id)
         .map(r=>({...r,draft:r.draft?JSON.parse(r.draft):null}));
-      return {project,tasks,refs,routes};
+      return {project,tasks,refs,routes,routing:routing(id)};
     },
     addReference(project,input) {
       getProject(project);
@@ -284,7 +321,7 @@ export function openStudio(file) {
     },
     detail(project,id) {
       const task = enrich(getTask(project,id));
-      const runs=all('SELECT r.*,a.agent FROM runs r LEFT JOIN assignments a ON a.run=r.id WHERE r.task=? ORDER BY r.rowid DESC',id);
+      const runs=all('SELECT r.*,a.agent,a.provider,a.model FROM runs r LEFT JOIN assignments a ON a.run=r.id WHERE r.task=? ORDER BY r.rowid DESC',id);
       const checks=all('SELECT g.* FROM godot_checks g JOIN runs r ON r.id=g.run WHERE r.task=?',id);
       const byRun=new Map(checks.map(row=>[row.run,row]));
       return {task,annotations:annotations(id),runs:runs.map(run=>({...run,godot:byRun.get(run.id)??null})),activity:all('SELECT * FROM activity WHERE task=? ORDER BY id DESC',id)};
@@ -300,12 +337,12 @@ export function openStudio(file) {
             [...new Set([task.feedback,failure].filter(Boolean))].join('\n\n').slice(-24000),id);
         }
         set(id,'queued');
-        note(id,'dispatch','派给 Codex CLI');
+        note(id,'dispatch','已加入执行队列');
       });
     },
-    nextRun(slot=1) {
+    nextRun(slot=1,resolve=id=>({id})) {
       return transact(() => {
-        const t = query(`
+        const candidates = all(`
           SELECT t.*,rt.operation,rt.route,ro.goal AS routeGoal,ro.kind AS routeKind,ro.draft AS routeSteps
           FROM tasks t JOIN projects p ON p.id=t.project
           LEFT JOIN route_tasks rt ON rt.task=t.id LEFT JOIN routes ro ON ro.id=rt.route
@@ -314,17 +351,24 @@ export function openStudio(file) {
           AND NOT EXISTS (SELECT 1 FROM tasks busy LEFT JOIN route_tasks peer ON peer.task=busy.id
             WHERE busy.project=t.project AND busy.status IN ('building','checking')
             AND (rt.task IS NULL OR peer.task IS NULL))
-          ORDER BY CASE WHEN t.status='qa_queued' THEN 0 ELSE 1 END,t.created,t.number LIMIT 1
+          ORDER BY CASE WHEN t.status='qa_queued' THEN 0 ELSE 1 END,t.created,t.number
         `);
-        if (!t) return null;
-        const phase = t.status === 'qa_queued' ? 'qa' : 'build';
+        let t,phase,provider,client;
+        for(const candidate of candidates){
+          phase=candidate.status==='qa_queued'?'qa':'build';
+          const role=roleFor(candidate,phase,slot);
+          provider=routing(candidate.project)[role];
+          client=resolve(provider);
+          if(client){t=candidate;break}
+        }
+        if(!t)return null;
         const id = randomUUID();
         runSql("INSERT INTO runs(id,task,revision,phase,status,started) VALUES(?,?,?,?,'running',?)",id,t.id,t.revision,phase,time());
         set(t.id,phase === 'build' ? 'building' : 'checking');
-        const agent=agentName(t.operation,phase,slot);
-        runSql('INSERT INTO assignments VALUES(?,?)',id,agent);
-        note(t.id,'start',agent+' 已领取 V'+t.revision);
-        return {...t,id,task:t.id,phase,needs:dependencies(t.id)};
+        const agent=agentName(t.operation,phase,t.route?slot:1);
+        runSql('INSERT INTO assignments(run,agent,provider,model) VALUES(?,?,?,?)',id,agent,provider,client.model??null);
+        note(t.id,'start',agent+' · '+provider+' 已领取 V'+t.revision);
+        return {...t,id,task:t.id,phase,provider,needs:dependencies(t.id)};
       });
     },
     finish(id,{ok,summary = '',artifact,steps,qaRejected=false}) {

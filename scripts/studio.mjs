@@ -5,7 +5,7 @@ import { access, mkdir, open, readFile } from 'node:fs/promises';
 import { constants } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
-import { checkEnvironment, data, origin, port, root, runtimeFile } from '../src/config.mjs';
+import { checkEnvironment, data, origin, port, root, runtimeFile, workbuddyHome } from '../src/config.mjs';
 
 async function instance() {
   try {
@@ -20,7 +20,7 @@ async function instance() {
 function printStatus(current) {
   console.log('AGame Studio  '+origin(current.marker.port)+'/');
   console.log('Data         '+data);
-  console.log('Codex CLI    '+(current.health.codex?'found (model connection is checked on dispatch)':'not found (project and task setup is available)'));
+  console.log('Enabled      '+(current.health.active?.join(', ')||'Configure agents in the workbench'));
   if(current.marker.log) console.log('Server log   '+path.join(data,'logs',current.marker.log));
 }
 function freePort() {
@@ -93,14 +93,16 @@ try {
     if(current) printStatus(current);
     else {console.log('AGame Studio is not running for '+data);process.exitCode=1}
   } else if(action==='doctor') {
-    const {findCodex}=await import('../src/runner.mjs');
+    const {discover}=await import('../src/agents.mjs');
     await import('node:sqlite');
     await mkdir(data,{recursive:true});
     await access(data,constants.W_OK);
     const current=await instance();
     console.log('Node.js      '+process.version);
     console.log('SQLite       available');
-    console.log('Codex CLI    '+((await findCodex())??'not found'));
+    const clients=await discover(workbuddyHome);
+    for(const [id,cli] of clients)console.log('Detected     '+id+' '+cli.version+' '+(cli.model??''));
+    if(!clients.size)console.log('No CLI found. You can configure an API in the workbench.');
     if(current) printStatus(current);
     else {await freePort();console.log('Data         '+data+' (writable)');console.log('Port         '+(port||'automatic')+' (available)')}
   } else throw new Error('Usage: Start-Studio.cmd [start|stop|status|doctor]');

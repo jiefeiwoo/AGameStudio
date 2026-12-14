@@ -4,15 +4,18 @@ import { mkdir, readFile, stat } from 'node:fs/promises';
 import { renameSync, rmSync, writeFileSync } from 'node:fs';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
-import { checkEnvironment, root, data, port, runtimeFile, preview } from './config.mjs';
+import { checkEnvironment, root, data, port, runtimeFile, preview, workbuddyHome } from './config.mjs';
 import { openStudio, stages } from './studio.mjs';
-import { artifactBytes, createRunner, findCodex, godotBytes, logPath } from './runner.mjs';
+import { artifactBytes, createRunner, verifyConnection, godotBytes, logPath } from './runner.mjs';
 import { godotBinding } from './godot.mjs';
+
+import {createAgents,discover,roles,roleFor} from './agents.mjs';
 
 checkEnvironment();
 const instance = randomUUID();
 const stopToken = randomBytes(32).toString('hex');
 const publicFiles = {
+  '/agents.js':['agents.js','text/javascript'],
   '/workflow.js':['workflow.js','text/javascript'],
   '/workflow.css':['workflow.css','text/css'],
   '/artboard.js':['artboard.js','text/javascript'],
@@ -23,7 +26,19 @@ const safeHeaders = {
   'Content-Security-Policy':"default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 };
 await mkdir(data,{recursive:true});
-const bin = await findCodex();
+const binaries=await discover(workbuddyHome);
+const shutdownSignal=new AbortController();
+let agents;
+function requireRoles(project,selected){
+  const routing=db.routing(project);
+  for(const role of selected){
+    if(!agents.active(routing[role]))throw new Error('项目有未接入的执行端，请前往「Agent 接入」检查分工');
+  }
+}
+function health(){
+  const clients=agents.list();
+  return {codex:clients.some(c=>c.id==='codex'&&c.available),active:clients.filter(c=>c.enabled&&c.available).map(c=>c.id)};
+}
 
 function send(res,status,body,type='application/json',headers={}) {
   res.writeHead(status,{...safeHeaders,'Content-Type':type+'; charset=utf-8',...headers});
@@ -37,7 +52,9 @@ async function parseBody(req) {
     if (size>96_000) throw new Error('请求过大');
     chunks.push(chunk);
   }
-  const body=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  let body;
+  try{body=JSON.parse(Buffer.concat(chunks).toString('utf8'))}
+  catch{throw new Error('JSON 请求格式错误')}
   if (!body || typeof body!=='object' || Array.isArray(body)) throw new Error('请发送 JSON 对象');
   return body;
 }
@@ -61,8 +78,8 @@ const server=http.createServer(async(req,res)=>{
       return;
     }
     if (req.method==='GET') {
-      if (pathname==='/healthz') return send(res,200,{service:'agame-studio',instance,codex:Boolean(bin)});
-      if (pathname==='/api/meta') return send(res,200,{projects:db.projects(),stages,codex:Boolean(bin),taskSpace:true,preview});
+      if (pathname==='/healthz') return send(res,200,{service:'agame-studio',instance,...health()});
+      if (pathname==='/api/meta') return send(res,200,{projects:db.projects(),stages,...health(),agents:agents.list(),taskSpace:true,preview});
       const project = /^\/api\/projects\/([a-f0-9-]+)$/.exec(pathname);
       if (project) return send(res,200,db.view(project[1]));
       const detail = /^\/api\/projects\/([a-f0-9-]+)\/tasks\/([a-f0-9-]+)$/.exec(pathname);
@@ -103,11 +120,27 @@ const server=http.createServer(async(req,res)=>{
     const input=await parseBody(req);
     let output;
     const route=/^\/api\/projects\/([a-f0-9-]+)\/routes(?:\/([a-f0-9-]+)\/launch)?$/.exec(pathname);
-    if(route){
-      if(!bin) throw new Error('未找到 Codex CLI，请配置后重启工作台');
+    const assignment=/^\/api\/projects\/([a-f0-9-]+)\/agents$/.exec(pathname);
+    if(pathname==='/api/agents/scan'){
+      await agents.scan();
+      output=agents.list();
+    }else if(pathname==='/api/agents/configure'){
+      agents.configure(input);
+      output=agents.list();
+    }else if(pathname==='/api/agents/test'){
+      const signal=AbortSignal.any([shutdownSignal.signal,AbortSignal.timeout(60_000)]);
+      output=await agents.test(input.id,client=>verifyConnection(client,data,signal));
+    }else if(assignment){
+      if(!roles.every(role=>agents.active(input[role])))throw new Error('请选择已启用且可用的执行端');
+      output=db.saveRouting(assignment[1],input);
+    }else if(route){
+      requireRoles(route[1],route[2]||input.steps?roles.slice(1):input.preview?['plan']:roles);
       output=route[2]?db.launchRoute(route[1],route[2],input.steps):db.addRoute(route[1],input);
     }
-    else if (pathname==='/api/projects') output=db.addProject(input);
+    else if(pathname==='/api/projects'){
+      if(input.provider&&!agents.active(input.provider))throw new Error('请先接入所选 Agent');
+      output=db.addProject(input,input.provider||health().active[0]||'codex');
+    }
     else {
       const target=/^\/api\/projects\/([a-f0-9-]+)\/(settings|refs|tasks)(?:\/([a-f0-9-]+)\/(dispatch|accept|return|annotate|unmark|revise))?$/.exec(pathname);
       if (!target) return send(res,404,{error:'找不到操作'});
@@ -118,7 +151,8 @@ const server=http.createServer(async(req,res)=>{
       else if (!taskId) output=db.addTask(projectId,input);
       else {
         if (action==='dispatch') {
-          if (!bin) throw new Error('当前工作台找不到 Codex CLI');
+          const {task}=db.detail(projectId,taskId);
+          requireRoles(projectId,[roleFor(task,'build',1),...(task.qa?['qa']:[])]);
           db.dispatch(projectId,taskId);
         }
         if (action==='annotate' || action==='revise'){
@@ -131,7 +165,7 @@ const server=http.createServer(async(req,res)=>{
               throw new Error('选中的行超出交付内容');
             db.annotate(projectId,taskId,input.revision,input.anchor,input.comment);
           }else{
-            if(!bin) throw new Error('当前工作台找不到 Codex CLI');
+            requireRoles(projectId,[roleFor(task,'build',1),...(task.qa?['qa']:[])]);
             db.revise(projectId,taskId,input.revision,input.feedback);
           }
         }
@@ -171,7 +205,8 @@ server.listen(port,'127.0.0.1',()=>{
     }
     db=openStudio(path.join(data,'studio.sqlite'));
     db.recover();
-    runner=createRunner({data,db,bin});
+    agents=createAgents(db,binaries,workbuddyHome);
+    runner=createRunner({data,db,agents});
     const temp=runtimeFile+'.'+instance;
     writeFileSync(temp,JSON.stringify({instance,pid:process.pid,port:server.address().port,token:stopToken,log:process.env.STUDIO_LAUNCH_LOG}),{mode:0o600,flag:'wx'});
     renameSync(temp,runtimeFile);
@@ -190,6 +225,7 @@ server.listen(port,'127.0.0.1',()=>{
 async function shutdown() {
   if(closing) return;
   closing=true;
+  shutdownSignal.abort();
   const httpClosed=new Promise(resolve=>server.close(resolve));
   await runner?.stop();
   await httpClosed;

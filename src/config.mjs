@@ -13,6 +13,7 @@ if(!profile || typeof profile!=='object' || Array.isArray(profile) ||
   (profile.data!=null && typeof profile.data!=='string')) throw new Error('Invalid .studio-profile.json.');
 export const data = path.resolve(root,process.env.STUDIO_DATA || profile.data || '.studio');
 export const runtimeFile = path.join(data,'runtime.json');
+export const workbuddyHome=typeof profile.workbuddyHome==='string'?profile.workbuddyHome:undefined;
 export const preview = profile.preview===true;
 export const port = Number(process.env.STUDIO_PORT || (profile.port ?? 3122));
 export const origin = value => 'http://127.0.0.1:'+value;

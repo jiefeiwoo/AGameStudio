@@ -205,13 +205,16 @@ export function renderBoard(view,labels,api){
       el('strong','',t.title),el('span','code',taskNumber(t)),icon('arrow',16)));
   }
   if(!urgent.length)inbox.append(el('p','muted calm',tasks.length?'当前没有待验收或受阻的任务。':'交付完成后，在这里查看结果。'));
-  const people=el('section','team',el('header','tray-head',el('h2','','协作 Agent'),el('span','muted','并发上限 2')));
+  const people=el('section','team',el('header','tray-head',el('h2','','协作 Agent'),nav('#'+projectId+'/agents','all-link','配置分工',icon('arrow',15))));
   const busy=tasks.filter(t=>['building','checking'].includes(t.status));
   const roster=el('div','agent-roster');
   for(const [role,title] of [['plan','规划'],['work','执行 1'],['work2','执行 2'],['merge','合并'],['qa','验证']]){
     const current=busy.find(t=>roleOf(t)===role);
+    const client=api.clients.find(c=>c.id===(current?.provider??view.routing[role]));
+    const online=client?.available&&client.enabled;
     const item=el('div','agent-mini',portrait(role),el('strong','',title),
-      current?nav('#'+projectId+'/'+current.id,'working',taskNumber(current)):el('span','',api.codex?'待命':'离线'));
+      el('small','client-label',api.agentText(client)),
+      current?nav('#'+projectId+'/'+current.id,'working',taskNumber(current)):el('span','',online?'待命':'未接入'));
     item.title=current?.title??roleTitle[role];
     roster.append(item);
   }

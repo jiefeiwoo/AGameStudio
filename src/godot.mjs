@@ -1,3 +1,4 @@
+import { cliEnv } from './agents.mjs';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, realpath } from 'node:fs/promises';
@@ -51,7 +52,7 @@ export async function runGodot(binding, run, dir, signal, executeFile=execute) {
     const profile = path.join(dir,'user-data');
     await mkdir(profile,{recursive:true});
     const options = {cwd:copy,windowsHide:true,signal,timeout:120000,killSignal:'SIGKILL',maxBuffer:64*1024,
-      env:{...process.env,APPDATA:profile,XDG_DATA_HOME:profile}};
+      env:{...cliEnv(),APPDATA:profile,XDG_DATA_HOME:profile}};
     report.version=(await executeFile(binding.engine,['--version'],options)).stdout.trim();
     report.projectFileSha256=hash(await readFile(path.join(copy,'project.godot')));
     for (const script of binding.scripts) {
