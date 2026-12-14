@@ -1,0 +1,5 @@
+/.studio/
+/.studio-profile.json
+node_modules/
+*.md
+*.log

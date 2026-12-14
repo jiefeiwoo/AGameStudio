@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>游戏制作工作台</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/workflow.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" aria-label="工作台导航">
+    <a class="brand" href="#"><span class="studio-symbol" aria-hidden="true"><i></i><i></i><i></i></span>AGame Studio</a>
+    <nav class="menu" id="menu" aria-label="项目视图"></nav>
+    <div class="side-top"><h2>游戏项目</h2><button id="new-project" class="small" aria-label="新建项目" title="新建项目">＋</button></div>
+    <nav id="projects" aria-label="项目列表"></nav>
+    <div class="connection-block"><span class="connection" id="connection" role="status">检查执行端</span><div id="settings"></div></div>
+  </aside>
+  <main id="main" tabindex="-1"><p>正在加载工作台…</p></main>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="form">
+    <div id="form-fields"></div>
+    <p id="form-error" class="error" role="alert" hidden></p>
+    <div class="actions"><button type="button" id="cancel">取消</button><button type="submit" class="primary" id="submit">保存</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

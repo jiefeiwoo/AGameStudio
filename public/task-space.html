@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>任务空间 · AGame Studio</title>
+  <link rel="stylesheet" href="/space.css">
+  <script type="module" src="/task-space.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" id="back" href="/" aria-label="返回项目编排">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>AGame Studio</span>
+    </a>
+    <div class="project-switch">
+      <select id="project" aria-label="切换游戏项目"><option>加载项目…</option></select>
+      <span data-icon="chevron" aria-hidden="true"></span>
+    </div>
+    <div class="top-tools">
+      <div class="search-wrap">
+        <span data-icon="search"></span>
+        <input id="find" type="search" placeholder="搜索任务或编号" aria-label="搜索任务或编号" autocomplete="off" aria-controls="results">
+        <kbd>/</kbd>
+        <div id="results" class="popover" hidden></div>
+      </div>
+      <a id="task-list" href="/"><span data-icon="list"></span>任务清单</a>
+    </div>
+  </header>
+  <main>
+    <section class="workspace" aria-label="任务空间">
+      <header class="intro">
+        <div>
+          <h1>3D 任务空间</h1>
+          <p id="counts" role="status">正在读取项目关系…</p>
+        </div>
+        <div class="view-switch" role="group" aria-label="视图模式">
+          <button type="button" id="orbit" aria-pressed="true"><span data-icon="cube"></span>立体</button>
+          <button type="button" id="flat" aria-pressed="false"><span data-icon="planar"></span>平面</button>
+        </div>
+      </header>
+      <div class="progress-panel">
+        <div class="progress-ring" id="progress" role="progressbar" aria-label="任务完成度"><strong id="percent">0%</strong></div>
+        <div class="summary">
+          <strong id="complete">项目进度</strong>
+          <nav id="filters" aria-label="按状态定位"></nav>
+        </div>
+      </div>
+      <div class="scene" id="scene" role="group" aria-label="任务依赖关系图">
+        <canvas id="links" aria-hidden="true"></canvas>
+        <div class="nodes" id="nodes" role="group" aria-label="可选任务"></div>
+        <p id="empty" hidden></p>
+      </div>
+      <div class="foot">
+        <button id="scope" type="button" aria-pressed="false" title="只看当前任务及其直接前置和后续"><span data-icon="scope"></span>只看关联</button>
+        <div class="camera" role="group" aria-label="视角控制">
+          <button type="button" id="left" data-icon="turn" aria-label="向左旋转" title="向左旋转"></button>
+          <button type="button" id="right" data-icon="turn" aria-label="向右旋转" title="向右旋转"></button>
+          <span class="separator"></span>
+          <button type="button" id="zoom-out" data-icon="minus" aria-label="缩小" title="缩小"></button>
+          <output id="zoom">100%</output>
+          <button type="button" id="zoom-in" data-icon="plus" aria-label="放大" title="放大"></button>
+          <span class="separator"></span>
+          <button type="button" id="reset" data-icon="fit" aria-label="复位视角" title="复位视角"></button>
+        </div>
+        <span class="hint" id="hint">拖动旋转 · 滚轮缩放</span>
+      </div>
+      <button id="jump" type="button" hidden></button>
+    </section>
+    <aside id="inspector" tabindex="-1" aria-label="所选任务">
+      <div class="inspector-top"><h2>任务详情</h2><a id="review-list" href="/">验收台<span data-icon="arrow"></span></a></div>
+      <div id="details"><p class="muted">选择节点查看详情</p></div>
+    </aside>
+  </main>
+</body>
+</html>
