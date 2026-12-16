@@ -1,0 +1,2014 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>炽轨 · Neon Rush | AGame Studio</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        color: #191c26;
+        background: #f6f7f9;
+        --accent: #e3450d;
+        --line: #e1e5eb;
+        --muted: #636d81;
+        --green: #067763;
+      }
+      body,
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      a,
+      button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        border: 0;
+        border-radius: 9px;
+        text-decoration: none;
+        color: inherit;
+        cursor: pointer;
+        background: transparent;
+        white-space: nowrap;
+        font: 600 14px/1.4 inherit;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 14px;
+        min-height: 40px;
+      }
+      button:hover,
+      a:hover {
+        background: #f1f3f7;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #fb855e;
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.44;
+        cursor: default;
+      }
+      .primary {
+        background: #171a25;
+        color: white;
+      }
+      .primary:hover {
+        background: #35384b;
+      }
+      .accent,
+      .accent:hover {
+        color: white;
+        background: #d9420b;
+      }
+      .outline {
+        border: 1px solid var(--line);
+        background: white;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .wrap {
+        max-width: 1540px;
+        margin: auto;
+        width: 93%;
+      }
+      .top,
+      .row,
+      .bar,
+      .seg,
+      .tabs,
+      .badge,
+      .brand,
+      .stack,
+      .foot {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .top {
+        height: 72px;
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 900;
+        letter-spacing: -0.6px;
+      }
+      .logo {
+        height: 30px;
+        display: flex;
+        align-items: flex-end;
+        gap: 3px;
+        transform: skew(-19deg);
+        margin: 0 4px;
+      }
+      .logo i {
+        width: 8px;
+        background: #fa5d24;
+        border-radius: 2px;
+        height: 29px;
+      }
+      .logo i + i {
+        height: 21px;
+      }
+      .logo i + i + i {
+        height: 13px;
+      }
+      .tabs {
+        gap: 5px;
+      }
+      .tabs button {
+        font-size: 15px;
+        padding: 11px 18px;
+      }
+      .tabs button[aria-pressed='true'] {
+        background: #fff0e9;
+        color: #bf390c;
+      }
+      h1 {
+        font-weight: 800;
+        font-size: 31px;
+        letter-spacing: -0.6px;
+      }
+      h1 span {
+        font-size: 0.71em;
+        font-weight: 650;
+        margin-left: 12px;
+        color: #566178;
+        letter-spacing: 0;
+      }
+      .title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 27px 0 21px;
+        gap: 10px;
+      }
+      .badge {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green);
+        gap: 7px;
+      }
+      .badge:before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #16a083;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(312px, 26vw, 385px);
+        gap: 20px;
+        align-items: start;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 3px 9px #20345605;
+      }
+      .bar {
+        justify-content: space-between;
+        padding: 15px 21px;
+        min-height: 74px;
+        border-bottom: 1px solid var(--line);
+      }
+      h2 {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      .seg {
+        gap: 2px;
+        background: #f1f3f6;
+        border-radius: 10px;
+        padding: 4px;
+      }
+      .seg button {
+        padding: 7px 16px;
+        min-height: 31px;
+        color: #5a6275;
+        font-size: 14px;
+      }
+      .seg button[aria-pressed='true'] {
+        color: #151923;
+        background: white;
+        box-shadow: 0 1px 4px #23243521;
+        border-radius: 7px;
+      }
+      #stage {
+        aspect-ratio: 16/9;
+        width: 100%;
+        background: #0c0b20;
+        position: relative;
+        overflow: hidden;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #glass {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        cursor: crosshair;
+        border: 3px solid #fa5d24;
+        background: #ff5e1207;
+      }
+      #stage #glass:before {
+        content: '点选要修改的位置';
+        position: absolute;
+        top: 6%;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        background: #161927eb;
+        border-radius: 9px;
+        padding: 9px 15px;
+      }
+      #point {
+        position: absolute;
+        background: #fa5321;
+        border: 3px solid white;
+        min-width: 30px;
+        height: 30px;
+        line-height: 23px;
+        padding: 0 4px;
+        text-align: center;
+        border-radius: 99px;
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        transform: translate(-50%, -100%);
+        box-shadow: 0 2px 9px #16171880;
+        pointer-events: none;
+      }
+      .foot {
+        padding: 16px 21px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: #5a6274;
+      }
+      kbd {
+        border: 1px solid #dce0e7;
+        border-bottom-width: 2px;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: #fafbfc;
+        color: #2c3444;
+        font: 600 13px inherit;
+      }
+      .side {
+        padding: 21px;
+      }
+      .side p,
+      .copy {
+        font-size: 14px;
+        line-height: 1.75;
+        color: #566076;
+      }
+      .small {
+        font-size: 13px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+      .entry {
+        padding: 0 0 0 17px;
+        border-left: 2px solid #e4e8ef;
+        margin: 0 0 0 4px;
+        position: relative;
+      }
+      .entry:before {
+        position: absolute;
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #17a185;
+        top: 6px;
+        left: -6px;
+      }
+      .entry.old:before {
+        background: #fa6528;
+      }
+      .entry.old {
+        border: 0;
+        margin-left: 6px;
+      }
+      .entry:first-child {
+        padding-bottom: 22px;
+      }
+      .entry p {
+        margin-top: 7px;
+      }
+      .link {
+        color: #bf390c;
+        padding: 7px 0;
+        min-height: 30px;
+        font-size: 14px;
+      }
+      .link:hover {
+        background: none;
+        text-decoration: underline;
+      }
+      .line {
+        height: 1px;
+        background: var(--line);
+        margin: 20px 0;
+      }
+      .stack {
+        justify-content: space-between;
+        gap: 4px;
+      }
+      .note {
+        margin: 12px 0;
+        border-radius: 11px;
+        background: #f5f6f9;
+        padding: 13px 15px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .note p {
+        margin: 2px 0 8px;
+      }
+      .mini {
+        padding: 4px 7px;
+        min-height: 28px;
+        font-size: 13px;
+      }
+      #comments {
+        max-height: 285px;
+        overflow: auto;
+      }
+      #hint {
+        margin: 12px 0;
+      }
+      #download {
+        width: 100%;
+        margin-top: 14px;
+      }
+      #edit {
+        width: min(430px, 92%);
+        border: 0;
+        border-radius: 16px;
+        padding: 22px;
+      }
+      #edit::backdrop {
+        background: #0d102777;
+      }
+      textarea {
+        width: 100%;
+        margin: 15px 0;
+        padding: 13px;
+        resize: vertical;
+        border: 1px solid #bbc4d3;
+        border-radius: 9px;
+        font: 15px/1.65 inherit;
+        font-family: inherit;
+        font-size: 15px;
+      }
+      #map {
+        position: relative;
+        min-width: 700px;
+        height: clamp(440px, 53vh, 600px);
+        background:
+          radial-gradient(#d6dce688 1px, transparent 1.35px) 0 0/19px 19px,
+          #fafbfd;
+        overflow: hidden;
+        touch-action: pan-y;
+        cursor: grab;
+      }
+      #map canvas {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .viewport {
+        overflow: auto;
+      }
+      .orb {
+        position: absolute;
+        transform: translate(-50%, -25px);
+        flex-direction: column;
+        gap: 8px;
+        padding: 0 3px;
+        font-size: 13px;
+        line-height: 19px;
+      }
+      .orb:hover {
+        background: transparent;
+      }
+      .orb span {
+        border-radius: 5px;
+        background: #fafbfded;
+        padding: 2px 4px;
+      }
+      .orb b {
+        display: grid;
+        place-items: center;
+        width: 49px;
+        height: 49px;
+        border-radius: 50%;
+        border: 3px solid #fff;
+        color: #fff;
+        background: radial-gradient(circle at 38% 23%, #95ffe0, #0cad91 31%, #067963 66%, #084b52);
+        box-shadow:
+          0 4px 13px #105c783b,
+          0 0 0 1px #1a567640;
+      }
+      .orb:last-child b {
+        background: radial-gradient(circle at 38% 23%, #ffcd86, #fd6a2b 32%, #c53112 78%, #a4260e);
+      }
+      .orb[aria-pressed='true'] b {
+        outline: 2px solid #fa5d24;
+        outline-offset: 5px;
+      }
+      .orb[aria-pressed='true'] span {
+        color: #c43706;
+      }
+      .orb.dim {
+        opacity: 0.37;
+      }
+      #info h3 {
+        margin: 20px 0 6px;
+        font-size: 14px;
+      }
+      #info button {
+        margin: 4px 5px 0 0;
+      }
+      #info .primary {
+        width: 100%;
+        margin-top: 26px;
+      }
+      #info .row canvas {
+        image-rendering: pixelated;
+        width: 46px;
+        height: 46px;
+      }
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 22px 0 36px;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+      #status {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: white;
+        background: #191b28;
+        padding: 13px 20px;
+        border-radius: 10px;
+        box-shadow: 0 6px 20px #0002;
+        z-index: 2;
+      }
+      @media (max-width: 970px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .top {
+          height: auto;
+          padding: 14px 0;
+        }
+        .side {
+          padding: 18px;
+        }
+        .title {
+          margin: 18px 0;
+        }
+        .wrap {
+          width: 94%;
+        }
+        .bar {
+          padding: 11px 15px;
+          min-height: 60px;
+        }
+      }
+      @media (max-width: 650px) {
+        .top {
+          flex-wrap: wrap;
+          gap: 10px;
+        }
+        .brand {
+          font-size: 18px;
+        }
+        .tabs {
+          order: 3;
+          width: 100%;
+        }
+        .tabs button {
+          flex: 1;
+          font-size: 14px;
+          padding: 10px;
+        }
+        .bar {
+          flex-wrap: wrap;
+          padding: 10px;
+          gap: 7px;
+        }
+        .row {
+          gap: 7px;
+        }
+        .bar h2 {
+          font-size: 16px;
+        }
+        .seg button {
+          padding: 6px 11px;
+        }
+        .bar button {
+          font-size: 13px;
+        }
+        .foot {
+          padding: 12px;
+          gap: 8px;
+          font-size: 13px;
+        }
+        .bar button:not(.mini) {
+          padding: 7px 10px;
+        }
+        .title h1 {
+          font-size: 24px;
+        }
+        .title h1 span {
+          font-size: 16px;
+          margin-left: 6px;
+        }
+        .title .badge {
+          font-size: 12px;
+        }
+        .bar .row .aux {
+          display: none;
+        }
+        .panel {
+          border-radius: 12px;
+        }
+        .grid {
+          gap: 13px;
+        }
+        #map {
+          min-width: 616px;
+          height: 420px;
+        }
+        .orb {
+          font-size: 12px;
+        }
+        #status {
+          width: max-content;
+          max-width: 92%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <span class="logo"><i></i><i></i><i></i></span>AGame Studio
+        </div>
+        <nav class="tabs">
+          <button id="playTab" data-icon="play">试玩与标注</button
+          ><button id="mapTab" data-icon="cube">任务空间</button>
+        </nav>
+        <a
+          href="https://github.com/jiefeiwoo/AGameStudio"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-icon="external"
+          class="outline"
+          >GitHub</a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <h1>炽轨<span>Neon Rush</span></h1>
+        <div class="badge" id="flag">V2 待验收</div>
+      </div>
+      <section id="play" class="grid">
+        <div class="panel">
+          <div class="bar">
+            <div class="row">
+              <h2 class="aux">交付预览</h2>
+              <div class="seg"><button id="v1">V1</button><button id="v2">V2</button></div>
+            </div>
+            <div class="row">
+              <button
+                id="reset"
+                title="重新加载游戏"
+                aria-label="重新加载游戏"
+                data-icon="turn"
+                class="outline"
+              ></button
+              ><button class="primary" id="mark" data-icon="pin">添加标注</button>
+            </div>
+          </div>
+          <div id="stage">
+            <iframe title="炽轨试玩" sandbox="allow-scripts"></iframe
+            ><button id="glass" hidden aria-label="点击画面定位修改点"></button>
+            <div id="point" hidden></div>
+          </div>
+          <div class="foot" id="normal">
+            <span><kbd>←</kbd> <kbd>→</kbd> 换道　<kbd>空格</kbd> 暂停</span><span>触屏点选车道或拖动</span>
+          </div>
+          <div class="foot" id="compare" hidden>
+            <span id="caption"></span><button id="return" class="link" data-icon="play">返回试玩</button>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="bar">
+            <h2>修订记录</h2>
+            <button id="inspect" class="outline" data-icon="eye">对比返修</button>
+          </div>
+          <div class="side">
+            <div class="entry">
+              <h3>V2　强化加速反馈</h3>
+              <p>放大 BOOST，加入青色双箭头和连击数。连续命中两道光门即可看到。</p>
+            </div>
+            <div class="entry old">
+              <h3>V1　提示太小</h3>
+              <p id="original"></p>
+              <button class="link" id="see" data-icon="pin">定位原标注</button>
+            </div>
+            <div class="line"></div>
+            <div class="stack">
+              <h3 id="noteCount">我的标注</h3>
+              <button class="mini" id="goTasks" data-icon="flow">任务依赖</button>
+            </div>
+            <div id="comments"></div>
+            <p id="hint">点击「添加标注」，再点选画面。意见只保存在本机浏览器，可导出交给制作人。</p>
+            <button class="outline" data-icon="file" id="download">导出标注</button>
+          </div>
+        </aside>
+      </section>
+      <section id="tasks" class="grid" hidden>
+        <div class="panel">
+          <div class="bar">
+            <h2>任务依赖</h2>
+            <div class="row">
+              <button id="focus" class="outline" data-icon="scope">只看关联</button
+              ><button class="outline" id="center" data-icon="fit">复位</button>
+            </div>
+          </div>
+          <div class="viewport">
+            <div id="map"><canvas></canvas></div>
+          </div>
+          <div class="foot"><span>拖动旋转 · 点击节点查看上下游</span><span id="count"></span></div>
+        </div>
+        <aside class="panel"><div id="info" class="side"></div></aside>
+      </section>
+      <footer>
+        <span class="small">AGame Studio　/　离线示例项目 · 本地脚本构建</span
+        ><span class="small" id="explain">体验版 · 标注仅自己可见</span>
+      </footer>
+    </main>
+    <dialog id="edit">
+      <form id="form">
+        <h2>添加标注</h2>
+        <p class="small" id="location"></p>
+        <textarea
+          rows="4"
+          maxlength="450"
+          placeholder="你希望这里怎么改？"
+          aria-label="修改意见"
+          required
+        ></textarea>
+        <div class="stack">
+          <button type="button" id="cancel">取消</button
+          ><button type="submit" class="primary">保存标注</button>
+        </div>
+      </form>
+    </dialog>
+    <div role="status" hidden id="status"></div>
+    <template id="race-page">
+      <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+        炽轨 · Neon Rush</title
+      ><style>
+        * {
+          box-sizing: border-box;
+        }
+        body {
+          margin: 0;
+          display: grid;
+          place-items: center;
+          height: 100dvh;
+          background: #09081c;
+          overflow: hidden;
+        }
+        canvas {
+          width: min(100vw, 177.7777dvh);
+          height: auto;
+          display: block;
+          touch-action: none;
+          cursor: pointer;
+          outline: none;
+        }</style
+      ><canvas
+        data-version="2"
+        id="race"
+        width="1920"
+        height="1080"
+        tabindex="0"
+        aria-label="炽轨。点击或空格开始，左右方向键换道，空格暂停，R 重玩。"
+      ></canvas>
+      <script>
+        function createRace(c, makeCanvas) {
+          const pi = Math.PI,
+            tau = pi * 2,
+            clamp = (n, a, b) => Math.max(a, Math.min(n, b));
+          const cyan = '#5dfff9',
+            red = '#ff2049',
+            ink = '#0a0b24',
+            white = '#fffaf7';
+          let seed = 84311;
+          function rnd() {
+            seed = (seed * 16807) % 2147483647;
+            return seed / 2147483647;
+          }
+          function rect(x, y, w, h, col) {
+            c.fillStyle = col;
+            c.fillRect(x, y, w, h);
+          }
+          function path(p) {
+            c.beginPath();
+            c.moveTo(p[0], p[1]);
+            for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]);
+          }
+          function poly(p, col) {
+            path(p);
+            c.closePath();
+            c.fillStyle = col;
+            c.fill();
+          }
+          function line(p, col, w = 1) {
+            path(p);
+            c.strokeStyle = col;
+            c.lineWidth = w;
+            c.stroke();
+          }
+          function grad(y, h, ...cols) {
+            const g = c.createLinearGradient(0, y, 0, y + h);
+            cols.forEach((a, i) => g.addColorStop(i / (cols.length - 1), a));
+            return g;
+          }
+          function glow(x, y, w, h, col) {
+            c.save();
+            c.translate(x, y);
+            c.scale(w, h);
+            const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+            g.addColorStop(0, col);
+            g.addColorStop(1, col.slice(0, 7) + '00');
+            rect(-1, -1, 2, 2, g);
+            c.restore();
+          }
+          function txt(s, x, y, sz, cl = white, align = 'left', font = 'Arial') {
+            c.fillStyle = cl;
+            c.font = 'bold ' + sz + 'px "' + font + '", "Microsoft YaHei"';
+            c.textAlign = align;
+            c.textBaseline = 'middle';
+            c.fillText(s, x, y);
+          }
+          function number(s, x, y, size, color) {
+            c.save();
+            c.translate(x, y);
+            c.transform(1, 0, -0.21, 1, 0, 0);
+            txt(s, 0, 0, size, color, 'center', 'Arial Black');
+            c.restore();
+          }
+          const sky = makeCanvas(2880, 660);
+          const display = c;
+          c = sky.getContext('2d');
+          c.scale(1.5, 1.5);
+          c.translate(320, 60);
+          rect(-320, -60, 1920, 440, grad(-60, 420, '#070722', '#251257', '#8f226d', '#ff563b', '#ffb655'));
+          for (let i = 0; i < 310; i++)
+            rect(rnd() * 1920 - 320, rnd() * 280 - 60, rnd() * 1.8 + 0.25, 1.2, '#eff3ff98');
+          glow(640, 197, 420, 350, '#ff5823c0');
+          glow(640, 199, 198, 190, '#ff932ccc');
+          c.save();
+          c.beginPath();
+          c.arc(640, 197, 115, 0, tau);
+          c.clip();
+          rect(519, 80, 248, 82, grad(80, 82, '#ffffc4', '#ffda65'));
+          for (let i = 0; i < 14; i++)
+            rect(519, 161 + i * 12, 246, 12 - i * 0.81, grad(160, 142, '#ffda65', '#ff6436'));
+          c.restore();
+          for (let i = 0; i < 44; i++) {
+            const x = rnd() * 1800 - 240,
+              y = rnd() * 180 + 82;
+            poly([x, y, x + rnd() * 220, y - 4, x + 55, y + 1, x + 22, y + 5], '#ff9c9830');
+          }
+          for (let k = 0; k < 3; k++) {
+            let prev = 290;
+            for (let x = -320; x < 1600; x += 43) {
+              const y = 302 - Math.abs(Math.sin((x + k * 70) / 119)) * 36 - rnd() * 35 + 20 * k;
+              poly([x, prev, x + 43, y, x + 44, 362, x - 1, 362], ['#aa3263', '#742467', '#431b57'][k]);
+              poly([x, prev, x + 43, y, x + 8, prev + 13], '#ff985737');
+              prev = y;
+            }
+          }
+          for (let k = 0; k < 3; k++) {
+            for (let x = -316; x < 1600; ) {
+              const w = 8 + rnd() * 20 + 8 * k;
+              const h = (28 + rnd() * 180 * Math.min(1, Math.abs(640 - x) / 430) ** 1.6) * (1 + k * 0.18);
+              const y = 336 - h + k * 12;
+              const col = ['#672052', '#28164a', '#100d2d'][k];
+              rect(x, y, w, h + 32, col);
+              rect(x + w * 0.17, y - 9, w * 0.55, 14, col);
+              if (rnd() < 0.48) {
+                rect(x + w * 0.4, y - 37, 1.6, 33, col);
+                rect(x + w * 0.4, y - 38, 2, 3, red);
+              }
+              const stripe = rnd() < 0.6 ? '#fd277f' : cyan;
+              if (k > 0) {
+                rect(x + (x < 640 ? w - 2 : 0), y, 1.8, h * 0.78, stripe + '98');
+                for (let row = y + 5; row < 334; row += 8) {
+                  if (rnd() < 0.4) continue;
+                  rect(x + 4, row, (w - 7) * rnd(), 1 + rnd(), rnd() < 0.45 ? stripe + '90' : '#ffc59b66');
+                }
+                if (h > 90 && rnd() < 0.55) {
+                  rect(x + 4, y + 8, 6, h * 0.4, '#f02968');
+                  for (let row = 0; row < h * 0.37; row += 6) rect(x + 5, y + 10 + row, 4, 3, '#ffddb3');
+                }
+              }
+              x += w + rnd() * 6;
+            }
+          }
+          glow(640, 327, 210, 85, '#ff6336de');
+          c = display;
+
+          const flecks = Array.from({ length: 104 }, () => [rnd(), rnd() * tau, rnd()]);
+          const pads = [0, -1, 1, 0, 1, -1, 0, -1, 1, 1, 0, -1, 1, 0, -1, 0];
+          const lane = (i) => pads[(i + pads.length) % pads.length];
+          const beat = 1.875,
+            first = 1.1;
+          function auto(t) {
+            const n = Math.floor((t - first) / beat),
+              f = (t - first) / beat - n;
+            return (
+              lane(n) + (lane(n + 1) - lane(n)) * (0.5 - 0.5 * Math.cos(pi * clamp((f - 0.12) / 0.74, 0, 1)))
+            );
+          }
+          function ship(x, y, bank, boost, t) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(bank * 0.055);
+            c.transform(1, 0, bank * 0.18, 1, 0, 0);
+            glow(0, 55, 258, 60, '#00000ae0');
+            glow(0, 64, 190, 45, '#ff1735ba');
+            for (const s of [-1, 1]) {
+              c.save();
+              c.scale(s, 1);
+              poly([37, 17, 99, 13, 125, 33, 115, 61, 45, 55], '#030618');
+              rect(68, 22, 45, 48, '#050617');
+              poly([0, -48, 40, -48, 74, -19, 127, -6, 134, 10, 123, 40, 82, 53, 0, 49], '#420c2e');
+              poly(
+                [0, -48, 42, -48, 78, -20, 124, -8, 132, 7, 0, 13],
+                grad(-48, 65, '#ff9292', '#ff332c', '#a30632'),
+              );
+              poly([0, -43, 37, -43, 69, -15, 0, -11], '#190e30');
+              poly([0, -40, 34, -39, 57, -24, 0, -19], '#532052');
+              line([0, -43, 38, -43, 70, -15], '#ffa397', 2);
+              poly([0, -12, 62, -15, 110, -6, 90, 5, 0, 10], '#0b0d24');
+              for (let j = 0; j < 4; j++) line([0, -9 + j * 5, 56 + j * 7, -11 + j * 5], '#74314c', 2);
+              poly([0, 8, 134, 1, 125, 36, 42, 45, 0, 39], '#130b25');
+              poly([112, 6, 136, 1, 118, 41, 82, 54, 95, 35], '#f03631');
+              poly([0, 39, 46, 38, 107, 31, 88, 53, 0, 58], '#040715');
+              poly([0, 34, 60, 36, 124, 22, 118, 32, 29, 46, 0, 42], '#cb1031');
+              line([0, 37, 50, 38, 119, 26], red, 3);
+              poly([37, 15, 123, 6, 113, 19, 58, 26], '#ff153f');
+              line([39, 16, 120, 9, 112, 17, 57, 23], '#ffded7', 3);
+              glow(83, 16, 75, 20, '#ff1831b0');
+              for (let i = 0; i < 4; i++)
+                poly([i * 12 + 5, 43, i * 12 + 9, 43, i * 12 + 15, 59, i * 12 + 7, 58], '#24223e');
+              poly([77, 3, 89, -30, 95, -29, 90, 2], '#100e23');
+              poly([0, -29, 145, -35, 137, -24, 0, -22], '#0b1028');
+              line([0, -30, 145, -36], '#f9544f', 3);
+              poly([133, -45, 150, -50, 145, -24, 132, -20], '#ff4744');
+              line([135, -45, 149, -49], '#ffbd96', 2);
+              const len = 56 + boost * 240 + Math.sin(t * 61) * 10;
+              poly(
+                [53, 51, 82, 47, 99 + len * 0.34, 57 + len, 64, 58],
+                grad(47, len, '#fbffff', '#1deaffba', '#107fff00'),
+              );
+              glow(70, 56, 46, 26, '#0ceaff');
+              glow(70, 57, 18, 13, '#edffff');
+              c.restore();
+            }
+            rect(-23, 16, 46, 17, ink);
+            txt('RUSH', 0, 24, 11, white, 'center', 'Arial Black');
+            c.restore();
+          }
+          function draw(
+            t,
+            { position = auto(t), bank = auto(t + 0.15) - auto(t - 0.15), power, drift = 0 } = {},
+          ) {
+            const cycle = (t - first) / beat,
+              idx = Math.floor(cycle),
+              frac = cycle - idx;
+            const boost = power ?? Math.exp(-frac * 5);
+            const px = 640 + position * 142,
+              skyMove = 70 * Math.sin(t * 0.94) - position * 58;
+            c.save();
+            c.beginPath();
+            c.rect(0, 0, 1280, 720);
+            c.clip();
+            c.translate(640, 360);
+            c.rotate(0.013 * Math.sin(t * 2) - 0.052 * bank);
+            c.scale(1.045, 1.045);
+            c.translate(-640, -360 + boost * Math.cos(t * 72) * 2);
+            c.drawImage(sky, skyMove - 320, -60, 1920, 440);
+            const x0 = 640 + skyMove;
+            rect(-100, 328, 1480, 480, grad(328, 430, '#8a2b60', '#210c31', '#0b0920', '#1d1639'));
+            glow(x0, 351, 228, 105, '#ff494870');
+            const center = (r) => x0 + (640 - position * 110 - x0) * r;
+            const X = (d, r) => center(r) + d * r;
+            const Y = (r) => 328 + r * 234;
+            function stripe(a, b, l, h, col) {
+              poly([X(a, l), Y(l), X(b, l), Y(l), X(b, h), Y(h), X(a, h), Y(h)], col);
+            }
+            for (const s of [-1, 1]) {
+              stripe(427 * s, 24000 * s, 0, 2.3, ink);
+              stripe(387 * s, 395 * s, 0, 2.3, '#ff5baf');
+              stripe(369 * s, 372 * s, 0, 2.3, '#ba377e');
+              stripe(123 * s, 125 * s, 0, 2.3, '#84427a');
+              stripe(258 * s, 263 * s, 0, 2.3, '#ff47662e');
+              stripe(331 * s, 355 * s, 0, 2.3, '#eb348f35');
+            }
+            const tick = t * 10 + drift;
+            for (let j = 53; j >= 0; j--) {
+              const z = j + 1 - (tick % 1),
+                r = 2.75 / (z + 0.05),
+                near = Math.min(2.5, 2.75 / (z - 0.48 > 0 ? z - 0.48 : 0.001));
+              if (r > 2.3) continue;
+              const k = j + 1 + Math.floor(tick);
+              line([X(-390, r), Y(r), X(390, r), Y(r)], '#d97ae642', Math.max(0.4, 1.8 * r));
+              for (const s of [-1, 1]) {
+                stripe(125 * s, 131 * s, r, near, '#ffdabfc7');
+                stripe(399 * s, 426 * s, r, near, k % 2 ? '#ff3f56' : '#fff6d9');
+                const x = X(427 * s, r),
+                  y = Y(r);
+                const rr = 2.75 / (z + 1);
+                poly(
+                  [x, y, X(427 * s, rr), Y(rr), X(427 * s, rr), Y(rr) - 48 * rr, x, y - 48 * r],
+                  '#291639',
+                );
+                line([x, y - r * 46, X(427 * s, rr), Y(rr) - rr * 46], cyan, Math.max(2, 5 * r));
+                if (k % 3 === 0) {
+                  const lamp = [
+                    x,
+                    y - 45 * r,
+                    x + 27 * r * s,
+                    y - 218 * r,
+                    x - 29 * r * s,
+                    y - 255 * r,
+                    x - 80 * r * s,
+                    y - 255 * r,
+                  ];
+                  line(lamp, ink, 14 * r);
+                  line(lamp, '#ff2b86', 3 * r);
+                  line(lamp.slice(4), white, 6 * r);
+                  glow(x - 62 * r * s, y - 255 * r, 52 * r, 22 * r, '#ff487899');
+                }
+              }
+            }
+            for (let k = idx + 3; k > idx - 1; k--) {
+              const dist = (k - cycle) * beat,
+                r = 1 / (1 + dist * 3.64);
+              if (k >= pads.length || dist < -0.15 || r > 2.2) continue;
+              const pos = lane(k) * 252;
+              for (let j = 0; j < 4; j++) {
+                const q = r * (0.85 + 0.1 * j);
+                poly(
+                  [
+                    X(pos - 95, q),
+                    Y(q),
+                    X(pos, q),
+                    Y(q * 0.926),
+                    X(pos + 95, q),
+                    Y(q),
+                    X(pos + 95, q),
+                    Y(q * 1.06),
+                    X(pos, q),
+                    Y(q * 0.99),
+                    X(pos - 95, q),
+                    Y(q * 1.06),
+                  ],
+                  j % 2 ? cyan : '#d9ffff',
+                );
+              }
+              glow(X(pos, r), Y(r), 147 * r, 52 * r, '#00fefa97');
+              const x = center(r),
+                y = Y(r);
+              c.save();
+              c.translate(x, y);
+              c.scale(r, r);
+              const arch = [-439, 0, -438, -264, -331, -357, 331, -357, 438, -264, 439, 0];
+              line(arch, '#191230', 56);
+              line(arch, '#fb2757', 34);
+              line(arch, '#ffb27e', 5);
+              line([-399, 0, -399, -250, -318, -322, 318, -322, 399, -250, 399, 0], cyan, 6);
+              rect(-107, -390, 214, 60, ink);
+              number('RUSH', 0, -362, 40, white);
+              for (const s of [-1, 1])
+                for (let j = 0; j < 4; j++)
+                  line(
+                    [s * (151 + j * 43), -374, s * (133 + j * 43), -357, s * (151 + j * 43), -341],
+                    '#ffe3ba',
+                    11,
+                  );
+              c.restore();
+            }
+            for (const [start, angle, s] of flecks) {
+              const d = (start + t * (0.77 + s * 0.42)) % 1;
+              const h = d * d * 0.89 + 0.1,
+                dx = Math.cos(angle) * 880,
+                dy = Math.sin(angle) * 480;
+              if (h < 0.28 || (dy < 0 && s > 0.12 + boost * 0.9)) continue;
+              const l = h * (1.04 + boost * 0.29);
+              line(
+                [x0 + dx * h, 328 + dy * h, x0 + dx * l, 328 + dy * l],
+                s > 0.56 ? '#ffeeed7a' : '#67f8ff77',
+                1.6 * h,
+              );
+            }
+            ship(px, 546 + Math.sin(t * 12) * 2, bank, boost, t);
+            c.restore();
+          }
+          return { draw, lane, first, beat };
+        }
+
+        function controls(canvas) {
+          let drag = null;
+          const steer = (lane) => {
+            state.target = Math.max(-1, Math.min(1, lane));
+          };
+          addEventListener('keydown', (event) => {
+            if (!['Space', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyP', 'KeyR'].includes(event.code))
+              return;
+            event.preventDefault();
+            if (event.repeat) return;
+            if (event.code === 'KeyR') return restart();
+            if (event.code === 'Space' || event.code === 'KeyP') return toggle();
+            if (state.mode === 'race')
+              steer(state.target + (['ArrowLeft', 'KeyA'].includes(event.code) ? -1 : 1));
+          });
+          const fraction = (event) => {
+            const box = canvas.getBoundingClientRect();
+            return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+          };
+          canvas.onpointerdown = (event) => {
+            if (!event.isPrimary || event.button !== 0) return;
+            canvas.focus();
+            const [x, y] = fraction(event);
+            if (state.mode !== 'race' || (y < 0.18 && x > 0.89)) {
+              toggle();
+              return;
+            }
+            drag = event.pointerId;
+            canvas.setPointerCapture(drag);
+            steer(Math.floor(x * 3) - 1);
+          };
+          canvas.onpointermove = (event) => {
+            if (drag === event.pointerId) steer(Math.floor(fraction(event)[0] * 3) - 1);
+          };
+          canvas.onlostpointercapture = () => {
+            drag = null;
+          };
+          addEventListener('blur', pause);
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) pause();
+          });
+        }
+
+        function initial(mode = 'start') {
+          return {
+            mode,
+            time: 0,
+            pos: 0,
+            target: 0,
+            bank: 0,
+            passed: 0,
+            hits: 0,
+            streak: 0,
+            best: 0,
+            hitAt: -10,
+            missAt: -10,
+            drift: 0,
+          };
+        }
+        function update(s, game, dt) {
+          if (s.mode !== 'race') return;
+          s.time = Math.min(30, s.time + dt);
+          const offset = s.target - s.pos;
+          const delta = Math.max(-dt * 5.6, Math.min(dt * 5.6, offset));
+          s.pos += delta;
+          s.bank += (Math.sign(delta) - s.bank) * (1 - Math.exp(-dt * 12));
+          s.drift += dt * 8 * Math.exp(-3 * (s.time - s.hitAt));
+          while (s.passed < 16 && s.time + 1e-8 >= game.first + s.passed * game.beat) {
+            if (Math.abs(game.lane(s.passed) - s.pos) < 0.46) {
+              s.hits++;
+              s.streak++;
+              s.best = Math.max(s.streak, s.best);
+              s.hitAt = s.time;
+            } else {
+              s.streak = 0;
+              s.missAt = s.time;
+            }
+            s.passed++;
+          }
+          if (s.time >= 30) s.mode = 'finish';
+        }
+
+        function caption(
+          text,
+          x,
+          y,
+          size,
+          color = '#fff',
+          align = 'center',
+          face = 'Microsoft YaHei',
+          slant = false,
+        ) {
+          ctx.save();
+          ctx.translate(x, y);
+          if (slant) ctx.transform(1, 0, -0.16, 1, 0, 0);
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = align;
+          ctx.fillStyle = color;
+          ctx.font = '900 ' + size + 'px "' + face + '",sans-serif';
+          ctx.fillText(text, 0, 0);
+          ctx.restore();
+        }
+        function panel(x, y, w, h, color, r = 10) {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          ctx.fillStyle = color;
+          ctx.fill();
+        }
+        function shade(y, h, bottom = false) {
+          const grad = ctx.createLinearGradient(0, y, 0, y + h);
+          grad.addColorStop(bottom ? 1 : 0, '#08061bec');
+          grad.addColorStop(bottom ? 0 : 1, '#08061b00');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, y, 1280, h);
+        }
+        const aqua = '#5dfff9';
+        function drawBoost(s) {
+          const age = s.time - s.hitAt;
+          if (age >= 0.87) return;
+          if (canvas.dataset.version === '1') {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, (0.87 - age) * 5);
+            caption('BOOST', 640, 409, 21, '#ffffffbe', 'center', 'Arial Black', true);
+            ctx.restore();
+            return;
+          }
+          const z = 1 + Math.sin(age * 14) * 0.15 * Math.exp(-age * 4);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (0.87 - age) * 5);
+          ctx.translate(640, 407);
+          ctx.scale(z, z);
+          ctx.transform(1, 0, -0.17, 1, 0, 0);
+          panel(-124, -32, 248, 64, '#080822e8', 4);
+          caption('BOOST', 0, -2, 46, 'white', 'center', 'Arial Black');
+          for (const sign of [-1, 1]) {
+            ctx.save();
+            ctx.scale(sign, 1);
+            ctx.fillStyle = aqua;
+            for (let j = 0; j < 2; j++) {
+              const x = 115 + j * 32 + 8 * Math.cos(age * 13);
+              ctx.beginPath();
+              ctx.moveTo(x, 0);
+              for (const [dx, y] of [
+                [24, -31],
+                [52, -31],
+                [28, 0],
+                [52, 31],
+                [24, 31],
+              ])
+                ctx.lineTo(x + dx, y);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+          if (s.streak > 1) caption('连击 × ' + s.streak, 0, 56, 25, aqua);
+          ctx.restore();
+        }
+
+        function hud(s, power) {
+          shade(0, 155);
+          shade(571, 149, true);
+          caption('NEON', 42, 52, 34, 'white', 'left', 'Arial Black', true);
+          caption('RUSH', 163, 52, 34, '#ff644e', 'left', 'Arial Black', true);
+          caption('命中 ' + s.hits + ' / 16', 42, 99, 27, aqua, 'left');
+          caption((30 - s.time).toFixed(1) + ' s', 640, 52, 38, 'white', 'center', 'Consolas');
+          for (let i = 0; i < 16; i++) panel(413 + i * 29, 88, 23, 9, i < s.passed ? aqua : '#eeeaff54', 2);
+          caption(Math.round(268 + power * 120), 1050, 59, 59, 'white', 'center', 'Arial Black', true);
+          caption('KM/H', 1117, 75, 18, aqua, 'left', 'Arial');
+          panel(1172, 24, 74, 70, '#0d0c26cf', 16);
+          for (const x of [1195, 1214]) panel(x, 44, 10, 30, 'white', 2);
+          const target = game.lane(s.passed);
+          if (s.passed < 16) {
+            const hint = ['左道', '中道', '右道'][target + 1];
+            panel(509, 622, 262, 64, '#09091fdc', 30);
+            caption('下一道', 576, 653, 23, '#e2ddfa');
+            caption(hint, 690, 652, 31, aqua);
+            caption('‹', 376, 652, 60, '#fff', 'center', 'Arial');
+            caption('›', 904, 652, 60, '#fff', 'center', 'Arial');
+          }
+          if (s.time - s.missAt < 0.54) caption('错过', 640, 402, 34, '#ffd3b2');
+          drawBoost(s);
+        }
+
+        const canvas = document.getElementById('race');
+        const ctx = canvas.getContext('2d');
+        ctx.scale(1.5, 1.5);
+        const game = createRace(ctx, (w, h) =>
+          Object.assign(document.createElement('canvas'), { width: w, height: h }),
+        );
+        let state = initial(),
+          previous = 0;
+        function restart() {
+          state = initial('race');
+          previous = performance.now();
+        }
+        function pause() {
+          if (state.mode === 'race') {
+            state.mode = 'pause';
+            paint();
+          }
+        }
+        function toggle() {
+          if (state.mode === 'race') return pause();
+          if (state.mode === 'start' || state.mode === 'finish') return restart();
+          state.mode = 'race';
+          previous = performance.now();
+        }
+        function paint() {
+          const s = state;
+          const power = Math.exp(-3 * (s.time - s.hitAt));
+          const start = s.mode === 'start',
+            finish = s.mode === 'finish';
+          game.draw(start ? 1.525 : s.time, {
+            position: s.pos,
+            bank: s.bank,
+            power: start ? 0.74 : power,
+            drift: s.drift,
+          });
+          if (s.mode === 'race' || s.mode === 'inspect') {
+            hud(s, power);
+            return;
+          }
+          shade(0, 320);
+          shade(488, 232, true);
+          if (start) {
+            caption('NEON', 612, 119, 112, 'white', 'right', 'Arial Black', true);
+            caption('RUSH', 631, 119, 112, '#ff633c', 'left', 'Arial Black', true);
+            panel(449, 194, 382, 54, '#0a0829df', 26);
+            caption('炽 轨    /    30 秒 · 16 道光门', 640, 221, 25, '#ffffff');
+          } else {
+            panel(0, 0, 1280, 720, '#08091e82', 0);
+            caption(finish ? '冲线完成' : '比赛暂停', 640, 175, 63, '#fff');
+            caption('命中  ' + s.hits + ' / 16       最佳连击  ' + s.best, 640, 273, 36, aqua);
+            if (finish)
+              caption(
+                s.hits === 16 ? '全中！' : s.hits >= 12 ? '霓虹车手' : '再试一次，提前换道',
+                640,
+                340,
+                28,
+              );
+          }
+          panel(461, finish ? 390 : 431, 358, 78, aqua, 40);
+          caption(
+            finish ? '再跑一局' : start ? '开始比赛' : '继续比赛',
+            640,
+            finish ? 429 : 470,
+            34,
+            '#0b0925',
+          );
+          caption('← →  换道    /    点击车道或拖动    /    空格暂停', 640, 659, 29, 'white');
+        }
+        function frame(now) {
+          const dt = Math.min(0.13, Math.max(0, (now - previous) / 1000));
+          previous = now;
+          if (state.mode === 'race') {
+            const steps = Math.max(1, Math.ceil(dt * 120));
+            for (let i = 0; i < steps; i++) update(state, game, dt / steps);
+            paint();
+          }
+          requestAnimationFrame(frame);
+        }
+        controls(canvas);
+        canvas.addEventListener('pointerdown', () => paint());
+        addEventListener('keydown', () => paint());
+        paint();
+        requestAnimationFrame(frame);
+
+        // Standalone viewer only. The game runs in an opaque, sandboxed frame.
+        let frozenMode;
+        function receive(event) {
+          if (event.source !== parent || !event.data) return;
+          const { action, shot } = event.data;
+          if (action === 'unfreeze' && frozenMode) {
+            state.mode = frozenMode;
+            frozenMode = null;
+            previous = performance.now();
+            paint();
+          }
+          if (action === 'freeze') {
+            frozenMode = state.mode;
+            const copy = { ...state };
+            if (copy.mode === 'race' || copy.mode === 'pause') copy.mode = 'inspect';
+            state = copy;
+            paint();
+            parent.postMessage({ action: 'frozen', shot: copy }, '*');
+          }
+          if (action === 'restore' && shot) {
+            const loaded = initial();
+            for (const key of Object.keys(loaded)) {
+              if (key !== 'mode' && Number.isFinite(shot[key])) loaded[key] = shot[key];
+            }
+            if (['start', 'inspect', 'finish'].includes(shot.mode)) loaded.mode = shot.mode;
+            state = loaded;
+            paint();
+          }
+          if (action === 'sample') {
+            state = initial('race');
+            for (let i = 0; i < 371; i++) {
+              state.target = game.lane(state.passed);
+              update(state, game, 1 / 120);
+            }
+            state.mode = 'inspect';
+            paint();
+          }
+        }
+        addEventListener('message', receive);
+        parent.postMessage({ action: 'ready' }, '*');
+      </script>
+    </template>
+    <script>
+      const strokes = {
+        search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0ZM16 16l5 5',
+        chevron: 'm6 9 6 6 6-6',
+        planar: 'M3 9h6v6H3zM16 3h5v5h-5zm0 13h5v5h-5zM9 12h3m4-6h-2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+        turn: 'M7 4 3 8l4 4M3 8h11a6 6 0 0 1 0 12h-3',
+        scope:
+          'M12 2v4m0 12v4M2 12h4m12 0h4M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-6 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+        pause: 'M8 5v14m8-14v14',
+        file: 'M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5',
+        branch: 'M4 5h3a5 5 0 0 1 5 5v4a5 5 0 0 0 5 5h3M4 19h3a5 5 0 0 0 5-5m0-4a5 5 0 0 1 5-5h3',
+        flow: 'M5 8v8m3-11h4a4 4 0 0 1 4 4v6m0-3 3 3 3-3M2 2h6v6H2zM2 16h6v6H2zM13 16h6v6h-6z',
+        list: 'M9 6h12M9 12h12M9 18h12M3 5h1v1H3zM3 11h1v1H3zM3 17h1v1H3z',
+        check: 'm5 12 4 4L19 6',
+        review: 'M20 13v7H4V4h10M8 11l4 4 9-10',
+        cube: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',
+        library: 'M3 4h4v16H3zm7 0h3v16h-3zm6 1 3-1 3 15-3 1z',
+        plus: 'M5 12h14M12 5v14',
+        minus: 'M5 12h14',
+        fit: 'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',
+        arrow: 'M4 12h16m-6-6 6 6-6 6',
+        back: 'M20 12H4m6-6-6 6 6 6',
+        settings: 'M3 6h6m4 0h8M9 4h4v4H9zm-6 14h11m4 0h3m-7-2h4v4h-4zM3 12h2m4 0h12M5 10h4v4H5z',
+        command: 'M4 6l6 6-6 6m9 0h7',
+        route: 'M3 20h4V9a4 4 0 0 1 4-4h8m-4-3 4 3-4 3M7 14h11l-3 3m0-6 3 3',
+        flag: 'M5 22V3c5-4 9 4 15 0v11c-6 4-10-4-15 0',
+        folder: 'M3 5h7l2 2h9v13H3z',
+        play: 'm7 4 13 8-13 8z',
+        external: 'M13 3h8v8M21 3 10 14M9 4H4v16h16v-5',
+        pin: 'M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0ZM9.5 9a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+        grid: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+        warn: 'M12 4 2 20h20zM12 10v4m0 3h.01',
+        clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Zm-9-5v5l4 2',
+        close: 'm6 6 12 12M6 18 18 6',
+        eye: 'M2 12q10-15 20 0-10 15-20 0Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+        merge: 'M5 19v-5c0-3 7-3 7-8m7 13v-5c0-3-7-3-7-8m-4 0 4-4 4 4M3 19h4v3H3zm14 0h4v3h-4z',
+        spark: 'M10 4q0 8 8 8-8 0-8 8 0-8-8-8 8 0 8-8Zm8-3v7m-3-3h6M20 16v5m-2.5-2.5h5',
+      };
+      function icon(name, size = 18) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        for (const [key, val] of Object.entries({
+          width: size,
+          height: size,
+          viewBox: '0 0 24 24',
+          fill: 'none',
+          stroke: 'currentColor',
+          'stroke-width': 1.7,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'aria-hidden': true,
+        }))
+          svg.setAttribute(key, val);
+        const path = document.createElementNS(svg.namespaceURI, 'path');
+        path.setAttribute('d', strokes[name]);
+        svg.append(path);
+        return svg;
+      }
+
+      // Compact, low-resolution portraits identify a worker even when the job changes.
+      function portrait(role) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 20;
+        canvas.height = 20;
+        canvas.className = 'portrait';
+        canvas.setAttribute('aria-hidden', 'true');
+        const ctx = canvas.getContext('2d');
+        const palettes = {
+          plan: ['#fe814a', '#fc541d'],
+          work: ['#68cbbb', '#168f81'],
+          work2: ['#8caefa', '#4a72d7'],
+          merge: ['#b69cea', '#7f57bf'],
+          qa: ['#f6c349', '#d78723'],
+          human: ['#fc9675', '#df5b39'],
+        };
+        const [top, shade] = palettes[role] ?? palettes.work;
+        const ink = '#252932';
+        function rect(x, y, w, h, c) {
+          ctx.fillStyle = c;
+          ctx.fillRect(x, y, w, h);
+        }
+        rect(5, 17, 10, 3, shade);
+        rect(7, 16, 6, 3, ink);
+        rect(3, 5, 14, 11, shade);
+        rect(4, 4, 12, 12, top);
+        rect(5, 3, 10, 2, top);
+        rect(5, 15, 10, 2, shade);
+        rect(1, 8, 2, 5, shade);
+        rect(17, 8, 2, 5, shade);
+        rect(4, 8, 12, 6, ink);
+        rect(5, 7, 10, 8, ink);
+        rect(6, 4, 6, 1, '#ffffff88');
+        if (role === 'plan' || role === 'merge') {
+          rect(9, 1, 2, 3, shade);
+          rect(8, 0, 4, 2, top);
+        }
+        if (role === 'qa') {
+          rect(2, 3, 3, 4, shade);
+          rect(15, 3, 3, 4, shade);
+        }
+        if (role === 'work2') {
+          rect(4, 1, 2, 3, shade);
+          rect(13, 1, 2, 3, shade);
+        }
+        if (role === 'human') {
+          rect(3, 3, 12, 4, ink);
+          rect(3, 6, 4, 2, ink);
+          rect(5, 8, 10, 7, top);
+        }
+        for (const x of [7, 12]) {
+          rect(x, 9, 2, role === 'merge' ? 2 : 3, role === 'human' ? ink : '#fff');
+        }
+        if (role === 'qa') rect(5, 12, 10, 1, shade);
+        return canvas;
+      }
+
+      function projectPoint(point, { width, height }, { yaw, pitch, zoom }) {
+        const x = point.x * Math.cos(yaw) - point.z * Math.sin(yaw);
+        const z = point.x * Math.sin(yaw) + point.z * Math.cos(yaw);
+        const y = point.y * Math.cos(pitch) - z * Math.sin(pitch);
+        const depth = point.y * Math.sin(pitch) + z * Math.cos(pitch);
+        const scale = (zoom * 5.6) / (5.6 - depth);
+        return {
+          x: width * (0.5 + (x * scale) / 5.15),
+          y: height * (0.5 + (y * scale) / 3.98),
+          depth,
+          scale,
+        };
+      }
+      const story = {
+        graph: [
+          {
+            title: '路线拆解',
+            status: 'done',
+            role: 'plan',
+            number: 1,
+            brief:
+              '制作一款无需联网的单页赛车游戏。方向键换道，触屏可拖动。接住青色加速带，挑战 16 连击。根据已交付的脚本片段组合成完整页面，修订时以上版 HTML 为基础。',
+            check:
+              '点击开始，方向键换道，空格暂停。检查加速提示和冲线统计。切换 V1 可查原标注，V2 可添加新意见。',
+            id: 'node-1',
+            parents: [],
+          },
+          {
+            title: '城市天际线',
+            status: 'done',
+            role: 'work',
+            number: 2,
+            brief: '绘制暮色、条纹落日及多层城市剪影，预绘制可复用背景。',
+            check: '天空覆盖转向时的视野，地平线对齐赛道。',
+            id: 'node-2',
+            parents: ['node-1'],
+          },
+          {
+            title: '三车道转向',
+            status: 'done',
+            role: 'work2',
+            number: 3,
+            brief: '方向键或 A、D 换道，支持触屏点选和拖动。',
+            check: '单次按键只换一条车道，失焦暂停，边缘不越界。',
+            id: 'node-3',
+            parents: ['node-1'],
+          },
+          {
+            title: '霓虹赛道',
+            status: 'done',
+            role: 'work',
+            number: 4,
+            brief: '将城市背景、动态赛道、加速带和赛车联动，沿用《炽轨》的原始美术。',
+            check: '三车道与车身位置匹配，16 道光门顺序稳定。',
+            id: 'node-4',
+            parents: ['node-1', 'node-2'],
+          },
+          {
+            title: '加速判定',
+            status: 'done',
+            role: 'work',
+            number: 5,
+            brief: '按固定节奏逐门判定。连续命中累积连击，漏门后重新计数。',
+            check: '第 1.1 秒出现第一道判定，间隔 1.875 秒，30 秒结束。',
+            id: 'node-5',
+            parents: ['node-1', 'node-3'],
+          },
+          {
+            title: '加速反馈',
+            status: 'done',
+            role: 'work',
+            number: 6,
+            brief: '显示车速、分数、剩余时间、下一条车道和加速提示。',
+            check: '命中时显示 BOOST，未命中时提示错过。',
+            id: 'node-6',
+            parents: ['node-1', 'node-4', 'node-5'],
+          },
+          {
+            title: '冲线结算',
+            status: 'done',
+            role: 'work2',
+            number: 7,
+            brief: '串起出发、暂停、继续、冲线和重玩。',
+            check: '冲线显示命中数和最佳连击，重开清空上一局状态。',
+            id: 'node-7',
+            parents: ['node-1', 'node-5'],
+          },
+          {
+            title: '合并交付',
+            status: 'done',
+            role: 'merge',
+            number: 8,
+            brief:
+              '制作一款无需联网的单页赛车游戏。方向键换道，触屏可拖动。接住青色加速带，挑战 16 连击。根据已交付的脚本片段组合成完整页面，修订时以上版 HTML 为基础。',
+            check:
+              '点击开始，方向键换道，空格暂停。检查加速提示和冲线统计。切换 V1 可查原标注，V2 可添加新意见。',
+            id: 'node-8',
+            parents: ['node-2', 'node-3', 'node-4', 'node-5', 'node-6', 'node-7'],
+          },
+          {
+            title: '独立验证',
+            status: 'done',
+            role: 'qa',
+            number: 8,
+            brief:
+              '制作一款无需联网的单页赛车游戏。方向键换道，触屏可拖动。接住青色加速带，挑战 16 连击。根据已交付的脚本片段组合成完整页面，修订时以上版 HTML 为基础。',
+            check:
+              '点击开始，方向键换道，空格暂停。检查加速提示和冲线统计。切换 V1 可查原标注，V2 可添加新意见。',
+            id: 'node-9',
+            parents: ['node-8'],
+            summary:
+              '离线画布测试通过。验证起跑、方向键和触屏换道、失焦暂停、连续命中与漏门、16 门全中、30 秒冲线及重玩。确认新版提示字号与连击显示。',
+          },
+          {
+            title: '审美验收',
+            status: 'review',
+            role: 'human',
+            number: 8,
+            brief:
+              '制作一款无需联网的单页赛车游戏。方向键换道，触屏可拖动。接住青色加速带，挑战 16 连击。根据已交付的脚本片段组合成完整页面，修订时以上版 HTML 为基础。',
+            check:
+              '点击开始，方向键换道，空格暂停。检查加速提示和冲线统计。切换 V1 可查原标注，V2 可添加新意见。',
+            id: 'node-10',
+            parents: ['node-9'],
+          },
+        ],
+        mark: {
+          anchor: {
+            x: 0.5,
+            y: 0.5680555555555555,
+            width: 1280,
+            height: 720,
+          },
+          comment: '命中时的 BOOST 太小。请放大文字，加深底色，左右各加两枚青色箭头，连续命中时显示连击。',
+        },
+      };
+      const $ = (id) => document.getElementById(id);
+      const el = (tag, text, cls = '') => {
+        const node = document.createElement(tag);
+        node.className = cls;
+        if (text != null) node.textContent = text;
+        return node;
+      };
+      const action = (text, fn, cls = '') => {
+        const b = el('button', text, cls);
+        b.onclick = fn;
+        return b;
+      };
+      function buttonText(id, name, text) {
+        $(id).replaceChildren(icon(name), text);
+      }
+      for (const b of document.querySelectorAll('[data-icon]')) b.prepend(icon(b.dataset.icon));
+      const pressed = (b, v) => b.setAttribute('aria-pressed', String(v));
+      let timer;
+      function notify(text) {
+        $('status').textContent = text;
+        $('status').hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(() => ($('status').hidden = true), 2900);
+      }
+      const key = 'studio.neon-rush.annotations.1';
+      const frame = document.querySelector('iframe');
+      const area = document.querySelector('textarea');
+      const send = (payload) => frame.contentWindow.postMessage(payload, '*');
+      let notes = [],
+        version = 2,
+        view = 'play',
+        shot = null,
+        anchor,
+        ready = false,
+        marking = false;
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || '[]');
+        if (Array.isArray(saved))
+          notes = saved.filter(
+            (n) =>
+              n &&
+              typeof n.comment === 'string' &&
+              [1, 2].includes(n.version) &&
+              Number.isFinite(n.x) &&
+              Number.isFinite(n.y) &&
+              n.shot,
+          );
+      } catch {}
+      function storeNotes() {
+        try {
+          localStorage.setItem(key, JSON.stringify(notes));
+        } catch {
+          notify('浏览器未允许本地存储，请在离开前导出标注。');
+        }
+        listNotes();
+      }
+      function listNotes() {
+        $('noteCount').textContent = '我的标注 · ' + notes.length;
+        $('comments').replaceChildren();
+        $('download').disabled = !notes.length;
+        notes.forEach((n, i) => {
+          const card = el('article', null, 'note');
+          const bar = el('div', null, 'stack');
+          const remove = action(
+            '删除',
+            () => {
+              if (remove.textContent === '删除') {
+                remove.textContent = '确认删除';
+                setTimeout(() => (remove.textContent = '删除'), 2500);
+                return;
+              }
+              notes.splice(i, 1);
+              storeNotes();
+              load(version);
+            },
+            'mini',
+          );
+          bar.append(
+            action('V' + n.version + ' · 标注 ' + (i + 1), () => load(n.version, 'saved', n), 'mini link'),
+            remove,
+          );
+          card.append(bar, el('p', n.comment));
+          $('comments').append(card);
+        });
+      }
+      function pin(pt, text) {
+        $('point').hidden = !pt;
+        if (!pt) return;
+        $('point').style.left = 'clamp(16px,' + pt.x * 100 + '%,calc(100% - 16px))';
+        $('point').style.top = 'max(30px,' + pt.y * 100 + '%)';
+        $('point').textContent = text;
+      }
+      function mode(b) {
+        marking = b;
+        $('glass').hidden = !b;
+        buttonText('mark', b ? 'close' : 'pin', b ? '取消标注' : '添加标注');
+        pressed($('mark'), b);
+      }
+      let shotNote;
+      function load(v, destination = 'play', note = null) {
+        mode(false);
+        version = v;
+        view = destination;
+        ready = false;
+        $('mark').disabled = true;
+        shotNote = note;
+        shot = note?.shot ?? null;
+        $('normal').hidden = view !== 'play';
+        $('compare').hidden = view === 'play';
+        $('caption').textContent =
+          view === 'saved' ? '标注快照 · V' + v : '同一帧对比 · 切换 V1 / V2 查看变化';
+        $('flag').textContent = v === 2 ? 'V2 待验收' : 'V1 修订前';
+        pressed($('v1'), v === 1);
+        pressed($('v2'), v === 2);
+        if (view === 'saved') pin(note, String(notes.indexOf(note) + 1));
+        else pin(view === 'compare' && v === 1 ? story.mark.anchor : null, '1');
+        const gamePage = $('race-page').content.cloneNode(true);
+        gamePage.querySelector('canvas').dataset.version = String(v);
+        const page = document.createElement('html');
+        page.lang = 'zh-CN';
+        page.append(gamePage);
+        frame.srcdoc = '<!doctype html>' + page.outerHTML;
+      }
+      addEventListener('message', (event) => {
+        if (event.source !== frame.contentWindow || !event.data) return;
+        if (event.data.action === 'ready') {
+          ready = true;
+          $('mark').disabled = false;
+          if (view === 'compare') send({ action: 'sample' });
+          if (view === 'saved') send({ action: 'restore', shot });
+        }
+        if (event.data.action === 'frozen' && marking) shot = event.data.shot;
+      });
+      $('original').textContent = story.mark.comment;
+      $('v1').onclick = () => load(1, view === 'compare' ? 'compare' : 'play');
+      $('v2').onclick = () => load(2, view === 'compare' ? 'compare' : 'play');
+      $('reset').onclick = $('return').onclick = () => load(version);
+      function locate() {
+        load(1, 'compare');
+        $('play').scrollIntoView({ block: 'nearest' });
+      }
+      $('see').onclick = locate;
+      $('inspect').onclick = () => (view === 'compare' ? load(3 - version, 'compare') : locate());
+      $('mark').onclick = () => {
+        if (!ready) return;
+        if (marking) {
+          mode(false);
+          frame.focus();
+          send({ action: 'unfreeze' });
+          if (view === 'saved') pin(shotNote, String(notes.indexOf(shotNote) + 1));
+          if (view === 'compare' && version === 1) pin(story.mark.anchor, '1');
+          return;
+        }
+        shot = null;
+        mode(true);
+        pin(null);
+        send({ action: 'freeze' });
+      };
+      $('glass').onclick = (e) => {
+        if (!shot) {
+          notify('正在获取画面，请再点一次');
+          return;
+        }
+        const bounds = $('stage').getBoundingClientRect();
+        const x = e.detail ? (e.clientX - bounds.left) / bounds.width : 0.5;
+        const y = e.detail ? (e.clientY - bounds.top) / bounds.height : 0.5;
+        anchor = { x, y, width: Math.round(bounds.width), height: Math.round(bounds.height) };
+        $('location').textContent =
+          'V' + version + ' · 左 ' + Math.round(x * 100) + '% · 顶 ' + Math.round(y * 100) + '%';
+        pin(anchor, '+');
+        area.value = '';
+        $('edit').showModal();
+        area.focus();
+      };
+      $('cancel').onclick = () => $('edit').close();
+      $('edit').onclose = () => {
+        if (marking) pin(null);
+      };
+      $('form').onsubmit = (e) => {
+        e.preventDefault();
+        if (!area.value.trim()) {
+          area.focus();
+          return;
+        }
+        const note = {
+          version,
+          ...anchor,
+          shot,
+          comment: area.value.trim(),
+          created: new Date().toISOString(),
+        };
+        notes.push(note);
+        storeNotes();
+        $('edit').close();
+        load(version, 'saved', note);
+        notify('已保存标注和画面快照');
+      };
+      $('download').onclick = () => {
+        const data = JSON.stringify({ project: '炽轨', task: '合并交付', notes }, null, 2);
+        const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+        const link = el('a');
+        link.href = url;
+        link.download = 'Neon-Rush-feedback.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      };
+
+      const nodes = story.graph;
+      const links = nodes.flatMap((n, b) => n.parents.map((id) => [nodes.findIndex((t) => t.id === id), b]));
+      const roles = {
+        plan: '规划',
+        work: '执行 1',
+        work2: '执行 2',
+        merge: '合并',
+        qa: '独立 QA',
+        human: '制作人',
+      };
+      const map = $('map'),
+        canvas = map.querySelector('canvas');
+      let chosen = 5,
+        focus = false,
+        yaw = 0,
+        pitch = 0;
+      const buttons = nodes.map((n, i) => {
+        const button = action('', () => select(i), 'orb');
+        const orb = el('b');
+        orb.append(icon(n.status === 'review' ? 'eye' : 'check', 23));
+        button.append(orb, el('span', n.title));
+        map.append(button);
+        return button;
+      });
+      function select(i) {
+        chosen = i;
+        const node = nodes[i],
+          info = $('info');
+        const title = el('div', null, 'row'),
+          actor = el('div');
+        actor.append(
+          el('div', 'T-' + String(node.number).padStart(3, '0') + '  /  ' + roles[node.role], 'small'),
+          el('h2', node.title),
+        );
+        title.append(portrait(node.role), actor);
+        info.replaceChildren(title, el('div', null, 'line'));
+        const description =
+          node.role === 'qa'
+            ? node.summary
+            : node.role === 'human'
+              ? '试玩当前交付，比较加速反馈，给出修改意见。'
+              : node.brief;
+        info.append(el('p', description, 'copy'));
+        if (!['human', 'qa'].includes(node.role))
+          info.append(el('h3', '验收标准'), el('p', node.check, 'copy'));
+        for (const dir of [0, 1]) {
+          const list = links.filter((e) => e[1 - dir] === i).map((e) => e[dir]);
+          if (!list.length) continue;
+          info.append(el('h3', dir ? '后续节点' : '前置节点'));
+          for (const index of list)
+            info.append(action(nodes[index].title, () => select(index), 'outline mini'));
+        }
+        info.append(action('试玩合并版本', () => switchTab(false), 'primary'));
+        draw();
+      }
+      const places = [
+        [0.085, 0.46, 0],
+        [0.248, 0.235, 0.35],
+        [0.248, 0.717, -0.43],
+        [0.42, 0.22, -0.54],
+        [0.42, 0.68, 0.36],
+        [0.59, 0.29, 0.12],
+        [0.59, 0.8, -0.45],
+        [0.74, 0.52, 0.19],
+        [0.9, 0.27, -0.2],
+        [0.9, 0.72, 0.52],
+      ];
+      function draw() {
+        if ($('tasks').hidden) return;
+        const w = map.clientWidth,
+          h = map.clientHeight,
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const local = new Set([chosen]);
+        for (const [a, b] of links)
+          if (a === chosen || b === chosen) {
+            local.add(a);
+            local.add(b);
+          }
+        const pts = places.map(([x, y, z], i) => {
+          const q = projectPoint(
+            { x: (x - 0.5) * 5.15, y: (y - 0.5) * 3.98, z },
+            { width: w, height: h },
+            { pitch, yaw, zoom: 1 },
+          );
+          const b = buttons[i];
+          b.style.left = q.x + 'px';
+          b.style.top = q.y + 'px';
+          b.style.transform = 'translate(-50%,-25px) scale(' + Math.max(0.85, q.scale) + ')';
+          b.hidden = focus && !local.has(i);
+          b.classList.toggle('dim', !local.has(i));
+          pressed(b, i === chosen);
+          return q;
+        });
+        const sorted = links.slice().sort((a, b) => Number(a.includes(chosen)) - Number(b.includes(chosen)));
+        for (const edge of sorted) {
+          const [i, j] = edge,
+            hit = edge.includes(chosen);
+          if (focus && !hit) continue;
+          const a = pts[i],
+            b = pts[j],
+            long = b.x - a.x > w * 0.26,
+            arc = long ? (a.y + b.y < h ? -0.19 : 0.19) * h : 0;
+          const cx = (a.x + b.x) / 2,
+            cy = (a.y + b.y) / 2 + arc;
+          ctx.strokeStyle = hit ? '#fa642a' : long ? '#d7dce6' : '#aab6c8';
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.lineWidth = hit ? 2 : 1.2;
+          ctx.setLineDash(long && !hit ? [4, 5] : []);
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.quadraticCurveTo(cx, cy, b.x, b.y);
+          ctx.stroke();
+          ctx.save();
+          ctx.translate((a.x + b.x) / 2, (a.y + b.y) / 2 + arc / 2);
+          ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+          ctx.beginPath();
+          ctx.moveTo(5, 0);
+          ctx.lineTo(-5, -4);
+          ctx.lineTo(-5, 4);
+          ctx.fill();
+          ctx.restore();
+        }
+        $('count').textContent = focus
+          ? '相关节点 ' + local.size
+          : '已完成 ' + nodes.filter((n) => n.status === 'done').length + ' / ' + nodes.length;
+      }
+      let pointer;
+      map.onpointerdown = (e) => {
+        if (e.target.closest('button')) return;
+        pointer = [e.clientX, e.clientY, yaw, pitch];
+        map.setPointerCapture(e.pointerId);
+      };
+      map.onpointermove = (e) => {
+        if (!pointer) return;
+        const [x, y, a, b] = pointer;
+        yaw = Math.min(0.46, Math.max(-0.46, a + (e.clientX - x) * 0.004));
+        pitch = Math.min(0.32, Math.max(-0.32, b + (e.clientY - y) * 0.004));
+        draw();
+      };
+      map.onlostpointercapture = () => {
+        pointer = null;
+      };
+      $('focus').onclick = () => {
+        focus = !focus;
+        buttonText('focus', 'scope', focus ? '全部节点' : '只看关联');
+        draw();
+      };
+      $('center').onclick = () => {
+        yaw = 0;
+        pitch = 0;
+        draw();
+      };
+      new ResizeObserver(draw).observe(map);
+      function switchTab(space) {
+        pressed($('mapTab'), space);
+        pressed($('playTab'), !space);
+        $('tasks').hidden = !space;
+        $('play').hidden = space;
+        $('flag').textContent = space ? '9 / 10 节点已完成' : version === 1 ? 'V1 修订前' : 'V2 待验收';
+        $('explain').textContent = space
+          ? '8 项任务 · 合并交付展开为合并、验证和验收'
+          : '体验版 · 标注仅自己可见';
+        if (space) select(chosen);
+        window.scrollTo(0, 0);
+      }
+      $('playTab').onclick = () => switchTab(false);
+      $('goTasks').onclick = $('mapTab').onclick = () => switchTab(true);
+      load(2);
+      listNotes();
+      switchTab(location.hash === '#tasks');
+    </script>
+  </body>
+</html>

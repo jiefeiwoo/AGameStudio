@@ -132,6 +132,12 @@ function draw() {
     item.append(symbol,node('span','',p.name));
     return item;
   }));
+  const demo=link('试玩示例 · 炽轨','/examples/neon-rush/','project-link');
+  demo.target='_blank';
+  demo.rel='noopener noreferrer';
+  demo.prepend(node('span','project-icon',icon('play',15)));
+  demo.append(icon('external',14));
+  $('projects').append(demo);
   if(!projectView){
     $('menu').replaceChildren(navLink('Agent 接入','#/agents',true,'menu-link'));
     main.replaceChildren(node('div','breadcrumb',icon('command',16),'本机工作台'),

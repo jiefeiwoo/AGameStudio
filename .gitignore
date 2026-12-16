@@ -2,4 +2,9 @@
 /.studio-profile.json
 node_modules/
 *.md
+!/README.md
 *.log
+.env
+.env.*
+*.sqlite
+*.sqlite-*

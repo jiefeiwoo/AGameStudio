@@ -78,6 +78,12 @@ const server=http.createServer(async(req,res)=>{
       return;
     }
     if (req.method==='GET') {
+      if (pathname==='/examples/neon-rush/') {
+        const page=await readFile(path.join(root,'examples','neon-rush','index.html'));
+        return send(res,200,page,'text/html',{
+          'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        });
+      }
       if (pathname==='/healthz') return send(res,200,{service:'agame-studio',instance,...health()});
       if (pathname==='/api/meta') return send(res,200,{projects:db.projects(),stages,...health(),agents:agents.list(),taskSpace:true,preview});
       const project = /^\/api\/projects\/([a-f0-9-]+)$/.exec(pathname);
